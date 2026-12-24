@@ -38,12 +38,11 @@ jobs:
         os: [ubuntu-latest]
         go-version: ["1.22", "1.24"]
         include:
-          # Pinned to macos-14: macos-latest rolled to an image where go1.22
-          # test binaries abort on startup ("signal: abort trap"), red-lighting
-          # every PR. macos-14 is a known-good image for the go1.22 floor.
-          # Revisit when the go floor moves past 1.22.
-          - os: macos-14
-            go-version: "1.22"
+          # The Mac runs the newer Go only. GitHub retired macos-14, and on
+          # newer images go1.22 test binaries abort on startup ("signal:
+          # abort trap"). Linux still tests the 1.22 floor.
+          - os: macos-15
+            go-version: "1.24"
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
