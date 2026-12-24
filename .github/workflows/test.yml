@@ -120,3 +120,21 @@ jobs:
             exit 1
           fi
           echo "All go test matrix cells + lint passed."
+
+  # The org rule "CI must pass" waits for a check named exactly `ci`. It reads
+  # `test`, which already fails when any go cell or lint fails.
+  required:
+    name: ci
+    needs: [test]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require the test aggregator to have passed
+        env:
+          RESULT: ${{ needs.test.result }}
+        run: |
+          if [ "$RESULT" != "success" ]; then
+            echo "::error::test did not succeed (result: $RESULT)"
+            exit 1
+          fi
+          echo "test succeeded, so ci passes."
