@@ -1,5 +1,8 @@
 # logmind — roadmap to v2.0.0
 
+> **[design.md](design.md) replaces this plan for 2.0.** What follows is the
+> older plan. It is deleted when 2.0 is released.
+
 > **This file is the source of truth for sequencing.** The roadmap artifact
 > renders from it.
 >

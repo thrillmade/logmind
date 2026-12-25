@@ -315,7 +315,9 @@ tests, release workflow).
 
 - **[Install](docs/install.md)** - Full install matrix (brew, curl, go install, manual, legacy Python)
 - **[Architecture](docs/plan.md)** - Vision, approach, and technical details
-- **[Roadmap](docs/roadmap.md)** - What ships next, in what order, and why
+- **[Design for 2.0](docs/design.md)** - What logmind becomes. Not built yet
+- **[Decision format](docs/decision-format.md)** - How to write a decision, with or without the tool
+- **[Roadmap](docs/roadmap.md)** - The older plan, which the design replaces
 - **[AI Agent Files](docs/ai-agent-files.md)** - How logmind integrates with AI instruction files
 - **[First Decision Example](docs/first-decision-example.md)** - What the initial decision looks like
 
