@@ -40,7 +40,7 @@ It repeats the commit. It doesn't say what was wrong, what else was possible, or
 
 Write one when you chose between 2 or more ways to do it, changed how something works on purpose, added or dropped a dependency, traded away safety, speed, or money, or decided not to do something.
 
-Don't write one for typos, formatting, version bumps, or a fix with only 1 sensible way to do it. Write 1 for each decision, not for each commit, and commit it with the change. Where [clud-bug](https://github.com/thrillmade/clud-bug) reviews the work, it asks why when a change has 20 or more changed lines outside docs and touches no file in `docs/decisions-branches/`.
+Don't write one for typos, formatting, version bumps, or a fix with only 1 sensible way to do it. Write 1 for each decision, not for each commit, and commit it with the change. Where [clud-bug](https://github.com/thrillmade/clud-bug) reviews the work, it asks why when a change has 20 or more changed lines outside docs and touches no file in `docs/decisions-branches/`, but only once that folder is on the landing branch. The first entry makes the folder; `logmind init` doesn't.
 
 ## What a reader can count on
 
