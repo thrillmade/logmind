@@ -67,7 +67,7 @@ When to write one, and how to write it by hand: https://github.com/thrillmade/lo
 | not committed | Refuses: `AGENTS.md isn't committed as it is now, and its logmind block would be replaced. Commit it, then run this again.` |
 | broken markers | Refuses: `AGENTS.md doesn't have exactly 1 logmind-start line with 1 logmind-end line after it. Mend that by hand, then run this again.` |
 
-"Newer" is above v11. "Not committed" is another block in a file that `git status --ignored` lists at all.
+"Newer" is above v11. "Not committed" is another block in a file that `git status --ignored --untracked-files=all` lists at all.
 
 Then it prints the first line below if `CLAUDE.md` exists without `@AGENTS.md`, and each group that has a file in it:
 
@@ -97,7 +97,7 @@ For `show`, `search`, and `context` it ends `To read the reasons, run logmind ti
 ## The rules, and how you know each holds
 
 - **Old setups never block.** After 1.2.0's `init` and `install-hook`, a commit, an amend, and a merge where both sides changed `docs/timeline.md` work. If the old names exit 1, all 3 fail.
-- **Moving over loses no entry.** Take the steps below in any order, with a 1.x `init` between them: every entry is still there. If `.logmind/` is deleted too, the ones in `docs/decisions.md` are gone.
+- **Moving over loses no entry.** In a project with `.logmind/config.yml`, take the steps below in any order, with a 1.x `init` between them: every entry is still there. Without that file, the ones in `docs/decisions.md` are gone.
 - **Nothing is hidden.** `--all` prints all 895 entries of the 4 projects checked. Today's code shows 562.
 - **A refusal writes nothing** (#334). After each one, `git status` is as before.
 - **The right file, or none** (#326). Without git, `log` exits 1. Today it writes to `docs/decisions.md`.
@@ -123,7 +123,7 @@ Without tests, 29,229 lines of Go in 25 packages become under 700. A working tri
    - delete the workflows `check-decisions`, `check-doc-links`, `logmind-self-update`, and `regen-timeline`
    - delete the pages `docs/timeline.md`, `docs/timeline-archive.md`, and `docs/file-structure.md`; leave old links to them; an open branch that changed one conflicts once, so take the deletion
    - take out the `merge=logmind-` lines in `.gitattributes`, and the hook in `.claude/settings.json` whose command starts with `logmind guard-commit`, not one that only mentions `logmind log`
-   - put this line first in `.logmind/config.yml`, and make the file if it's missing: `# Keep this file: without it, a 1.x logmind init erases docs/decisions.md.`
+   - put this line first in `.logmind/config.yml`; if the file is missing, make it before you do any other step: `# Keep this file: without it, a 1.x logmind init erases docs/decisions.md.`
 5. **Never delete `.logmind/config.yml` or a decision file.** If that file or `docs/decisions.md` is missing, a 1.x `init` writes empty templates over `docs/decisions.md` and `docs/decisions-archive.md`, and commits that.
 
 ## Refused
