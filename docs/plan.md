@@ -1,5 +1,8 @@
 # logmind: Architecture
 
+> **[design.md](design.md) says what 2.0 is.** What follows describes 1.x. It
+> is deleted when 2.0 is released.
+
 > **Sequencing lives in [roadmap.md](roadmap.md), not here.** This document is
 > the durable half — what logmind is, how the enforcement layers fit together,
 > and why the load-bearing calls were made. It changes yearly. The release
