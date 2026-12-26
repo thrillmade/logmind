@@ -1,10 +1,10 @@
-name: notify agent-skills on release
+name: notify thrill-skills on release
 
 # When logmind ships a new release (tag push v*), open a PR on
-# thrillmade/agent-skills with a Claude-generated proposed update to
+# thrillmade/thrill-skills with a Claude-generated proposed update to
 # `skills/logmind/SKILL.md` based on the release's CHANGELOG section.
 #
-# Work on agent-skills lands on `dev`: the SKILL.md is read from `dev`,
+# Work on thrill-skills lands on `dev`: the SKILL.md is read from `dev`,
 # the PR branch starts from `dev`, and the PR targets `dev`. There is no
 # fallback to another branch: with no `dev`, the job fails and says so.
 #
@@ -12,7 +12,7 @@ name: notify agent-skills on release
 # maintainer reviews + edits + merges (or closes if over-proposed).
 #
 # Auth model: same as v0.3.x — AGENT_SKILLS_NOTIFY_PAT (fine-grained
-# PAT scoped to thrillmade/agent-skills, Contents + Pull requests:
+# PAT scoped to thrillmade/thrill-skills, Contents + Pull requests:
 # write). Org-level secret as of 2026-05-27. ANTHROPIC_API_KEY is
 # org-level too, scoped to this repo.
 #
@@ -131,7 +131,7 @@ jobs:
 
           echo "  Wrote $(wc -c < "${OUT}") chars from range ${RANGE}"
 
-      - name: Fetch current SKILL.md from agent-skills
+      - name: Fetch current SKILL.md from thrill-skills
         env:
           GH_TOKEN: ${{ secrets.AGENT_SKILLS_NOTIFY_PAT }}
         run: |
@@ -140,11 +140,11 @@ jobs:
             echo "::error::AGENT_SKILLS_NOTIFY_PAT secret missing"
             exit 1  # caught by the fallback job below
           fi
-          if ! gh api repos/thrillmade/agent-skills/branches/dev --silent; then
-            echo "::error::Cannot read branch 'dev' of thrillmade/agent-skills (the branch is missing, or the token cannot read the repo; see the gh error above). This workflow only reads and targets 'dev'."
+          if ! gh api repos/thrillmade/thrill-skills/branches/dev --silent; then
+            echo "::error::Cannot read branch 'dev' of thrillmade/thrill-skills (the branch is missing, or the token cannot read the repo; see the gh error above). This workflow only reads and targets 'dev'."
             exit 1  # caught by the fallback job below
           fi
-          gh api "repos/thrillmade/agent-skills/contents/skills/logmind/SKILL.md?ref=dev" \
+          gh api "repos/thrillmade/thrill-skills/contents/skills/logmind/SKILL.md?ref=dev" \
             --jq .content | base64 -d > /tmp/notify/current-skill.md
           wc -c /tmp/notify/current-skill.md
 
@@ -175,39 +175,39 @@ jobs:
         run: |
           set -euo pipefail
           if [ ! -f /tmp/notify/proposed-skill.md ]; then
-            echo "::notice title=notify-agent-skills::Claude judged ${TAG} skill-irrelevant — no PR opened."
+            echo "::notice title=notify-thrill-skills::Claude judged ${TAG} skill-irrelevant — no PR opened."
             echo "skill-changed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           if cmp --silent /tmp/notify/proposed-skill.md /tmp/notify/current-skill.md; then
-            echo "::notice title=notify-agent-skills::Proposed SKILL.md is byte-identical to current — no PR opened (was churn under v0.6.1)."
+            echo "::notice title=notify-thrill-skills::Proposed SKILL.md is byte-identical to current — no PR opened (was churn under v0.6.1)."
             echo "skill-changed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           echo "  Proposed SKILL.md differs from current — opening PR."
           echo "skill-changed=true" >> "$GITHUB_OUTPUT"
 
-      - name: Checkout thrillmade/agent-skills
+      - name: Checkout thrillmade/thrill-skills
         if: steps.diff-check.outputs.skill-changed == 'true'
         uses: actions/checkout@v7
         with:
-          repository: thrillmade/agent-skills
+          repository: thrillmade/thrill-skills
           ref: dev  # the notify branch starts here
-          path: agent-skills
+          path: thrill-skills
           token: ${{ secrets.AGENT_SKILLS_NOTIFY_PAT }}
 
       - name: Apply outputs + commit + push + open PR
         if: steps.diff-check.outputs.skill-changed == 'true'
         env:
           GH_TOKEN: ${{ secrets.AGENT_SKILLS_NOTIFY_PAT }}
-        working-directory: agent-skills
+        working-directory: thrill-skills
         run: |
           set -euo pipefail
           BRANCH="notify/logmind-${TAG}"
 
           # Short-circuit if a PR already exists for this branch (e.g.
           # workflow re-run on the same tag). Don't double-open.
-          EXISTING=$(gh pr list --repo thrillmade/agent-skills \
+          EXISTING=$(gh pr list --repo thrillmade/thrill-skills \
             --head "$BRANCH" --state open --json number --jq '.[0].number // ""')
           if [ -n "$EXISTING" ]; then
             echo "::notice::PR #${EXISTING} already open for ${BRANCH} — leaving as-is."
@@ -275,7 +275,7 @@ jobs:
           )
 
           gh pr create \
-            --repo thrillmade/agent-skills \
+            --repo thrillmade/thrill-skills \
             --base dev \
             --head "$BRANCH" \
             --title "logmind ${TAG} shipped — proposed SKILL.md update" \
@@ -288,7 +288,7 @@ jobs:
   #
   # Idempotency rules (added 2026-06-03 after the v1.0.0 release wave
   # — rc1 → rc2 → rc3 → v1.0.0 — produced 11 stale fallback issues on
-  # thrillmade/agent-skills):
+  # thrillmade/thrill-skills):
   #
   #   1. Same-skill check (any age): if ANY open issue tagged
   #      `from-logmind` already mentions this SKILL ("skills/logmind/SKILL.md"),
@@ -313,7 +313,7 @@ jobs:
     env:
       TAG: ${{ github.ref_name }}
     steps:
-      - name: Open or update fallback issue on agent-skills
+      - name: Open or update fallback issue on thrill-skills
         env:
           GH_TOKEN: ${{ secrets.AGENT_SKILLS_NOTIFY_PAT }}
           RUN_ID: ${{ github.run_id }}
@@ -333,7 +333,7 @@ jobs:
           Falling back to the v0.3.x issue notification. Review \`skills/logmind/SKILL.md\` manually for any user-facing changes:
 
           - Release notes: https://github.com/thrillmade/logmind/releases/tag/${TAG}
-          - SKILL.md:      https://github.com/thrillmade/agent-skills/blob/dev/skills/logmind/SKILL.md
+          - SKILL.md:      https://github.com/thrillmade/thrill-skills/blob/dev/skills/logmind/SKILL.md
 
           The workflow run (for debugging): https://github.com/thrillmade/logmind/actions/runs/${RUN_ID}
 
@@ -342,7 +342,7 @@ jobs:
           )
 
           gh label create from-logmind \
-            --repo thrillmade/agent-skills \
+            --repo thrillmade/thrill-skills \
             --color "0e8a16" \
             --description "Auto-opened by logmind release notifier" \
             --force || true
@@ -352,7 +352,7 @@ jobs:
           # so any open from-logmind issue is by-definition for the same skill.
           # Pick the most recently updated one to comment on.
           EXISTING_SAME_SKILL=$(gh issue list \
-            --repo thrillmade/agent-skills \
+            --repo thrillmade/thrill-skills \
             --state open \
             --label from-logmind \
             --search "skills/logmind/SKILL.md in:body" \
@@ -367,7 +367,7 @@ jobs:
           CUTOFF=$(date -u -d "24 hours ago" "+%Y-%m-%dT%H:%M:%SZ" 2>/dev/null || \
                    date -u -v-24H "+%Y-%m-%dT%H:%M:%SZ")
           EXISTING_RECENT=$(gh issue list \
-            --repo thrillmade/agent-skills \
+            --repo thrillmade/thrill-skills \
             --state open \
             --search "\"PR-shape notify failed, fallback\" in:title created:>${CUTOFF}" \
             --json number,createdAt \
@@ -394,7 +394,7 @@ jobs:
             # let a stuck workflow go unnoticed for days. Idempotency rule
             # 2 (daily-cap) still bounds duplicate-open noise.
             if gh issue comment "${TARGET}" \
-                 --repo thrillmade/agent-skills \
+                 --repo thrillmade/thrill-skills \
                  --body "${COMMENT}"; then
               exit 0
             fi
@@ -403,11 +403,11 @@ jobs:
 
           # No existing tracker — open a fresh issue.
           gh issue create \
-            --repo thrillmade/agent-skills \
+            --repo thrillmade/thrill-skills \
             --title "${TITLE}" \
             --label "from-logmind" \
             --body "$BODY" \
             || gh issue create \
-              --repo thrillmade/agent-skills \
+              --repo thrillmade/thrill-skills \
               --title "${TITLE}" \
               --body "$BODY"
