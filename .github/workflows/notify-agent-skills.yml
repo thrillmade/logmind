@@ -3,6 +3,11 @@ name: notify agent-skills on release
 # When logmind ships a new release (tag push v*), open a PR on
 # thrillmade/agent-skills with a Claude-generated proposed update to
 # `skills/logmind/SKILL.md` based on the release's CHANGELOG section.
+#
+# Work on agent-skills lands on `dev`: the SKILL.md is read from `dev`,
+# the PR branch starts from `dev`, and the PR targets `dev`. There is no
+# fallback to another branch: with no `dev`, the job fails and says so.
+#
 # Auto-merge stays OFF — Claude's output is a starting point the
 # maintainer reviews + edits + merges (or closes if over-proposed).
 #
@@ -135,7 +140,11 @@ jobs:
             echo "::error::AGENT_SKILLS_NOTIFY_PAT secret missing"
             exit 1  # caught by the fallback job below
           fi
-          gh api repos/thrillmade/agent-skills/contents/skills/logmind/SKILL.md \
+          if ! gh api repos/thrillmade/agent-skills/branches/dev --silent; then
+            echo "::error::Cannot read branch 'dev' of thrillmade/agent-skills (the branch is missing, or the token cannot read the repo; see the gh error above). This workflow only reads and targets 'dev'."
+            exit 1  # caught by the fallback job below
+          fi
+          gh api "repos/thrillmade/agent-skills/contents/skills/logmind/SKILL.md?ref=dev" \
             --jq .content | base64 -d > /tmp/notify/current-skill.md
           wc -c /tmp/notify/current-skill.md
 
@@ -156,7 +165,7 @@ jobs:
       #   - propose step produced no proposed-skill.md (Claude judged
       #     release skill-irrelevant), OR
       #   - proposed-skill.md is byte-identical to the current SKILL.md
-      #     on main (Claude said "yes update" but the diff is +0/-0).
+      #     on dev (Claude said "yes update" but the diff is +0/-0).
       # Both cases historically created a PR containing only a
       # `.skill-update-todo/<TAG>.md` context file — pure churn with
       # no actionable signal. Workflow-run logs preserve Claude's
@@ -183,6 +192,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: thrillmade/agent-skills
+          ref: dev  # the notify branch starts here
           path: agent-skills
           token: ${{ secrets.AGENT_SKILLS_NOTIFY_PAT }}
 
@@ -266,14 +276,15 @@ jobs:
 
           gh pr create \
             --repo thrillmade/agent-skills \
-            --base main \
+            --base dev \
             --head "$BRANCH" \
             --title "logmind ${TAG} shipped — proposed SKILL.md update" \
             --body "$PR_BODY"
 
   # Fallback job: if the propose-skill-update job above failed (Anthropic
-  # API down, PAT missing, etc.), open the v0.3.x-style issue so the
-  # release still gets acknowledged.
+  # API down, PAT missing, no `dev` branch, etc.), open the v0.3.x-style
+  # issue so the release still gets acknowledged. It opens no branch or PR,
+  # and its SKILL.md link points at `dev`.
   #
   # Idempotency rules (added 2026-06-03 after the v1.0.0 release wave
   # — rc1 → rc2 → rc3 → v1.0.0 — produced 11 stale fallback issues on
@@ -322,7 +333,7 @@ jobs:
           Falling back to the v0.3.x issue notification. Review \`skills/logmind/SKILL.md\` manually for any user-facing changes:
 
           - Release notes: https://github.com/thrillmade/logmind/releases/tag/${TAG}
-          - SKILL.md:      https://github.com/thrillmade/agent-skills/blob/main/skills/logmind/SKILL.md
+          - SKILL.md:      https://github.com/thrillmade/agent-skills/blob/dev/skills/logmind/SKILL.md
 
           The workflow run (for debugging): https://github.com/thrillmade/logmind/actions/runs/${RUN_ID}
 
