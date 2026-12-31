@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import { Fraunces, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
-// Fraunces: an expressive variable serif with optical sizing, SOFT and WONK
-// axes — gives the page real character without bespoke font hosting.
+// The italic is loaded too: a slanted upright isn't the same letters.
 const fraunces = Fraunces({
   variable: "--font-fraunces",
   subsets: ["latin"],
-  axes: ["opsz", "SOFT", "WONK"],
+  style: ["normal", "italic"],
+  axes: ["opsz", "SOFT"],
   display: "swap",
 });
 
@@ -17,54 +17,33 @@ const geistMono = Geist_Mono({
   display: "swap",
 });
 
+const title = "logmind keeps the reasons behind a project’s changes";
+const description =
+  "logmind is a small command-line tool. When you choose one way over another, you write down why, in a file in your git repository. A person or an AI agent can read it before they change anything.";
+
 export const metadata: Metadata = {
-  title: "logmind — infinite context for every agent you ever hire",
-  description:
-    "Capture AI decisions while you work. Every new agent gets the full why-behind-the-code in one read. AGENTS.md canonical, link integrity on every PR, project tree always current.",
+  title,
+  description,
   metadataBase: new URL("https://logmind.dev"),
-  alternates: {
-    canonical: "/",
-  },
+  alternates: { canonical: "/" },
   openGraph: {
-    title: "logmind",
-    description: "Infinite context for every agent. Captured while you work.",
-    url: "https://logmind.dev",
+    title,
+    description,
+    url: "/",
     siteName: "logmind",
     type: "website",
     locale: "en_US",
   },
   twitter: {
     card: "summary_large_image",
-    title: "logmind",
-    description: "Infinite context for every agent. Captured while you work.",
+    title,
+    description,
     creator: "@thrillmot",
   },
   authors: [{ name: "thrillmot", url: "https://github.com/thrillmot" }],
-  creator: "thrillmot",
-  publisher: "thrillmot",
-  keywords: [
-    "logmind",
-    "ai decision logging",
-    "agents.md",
-    "claude code",
-    "cursor",
-    "codex",
-    "developer tools",
-    "documentation",
-    "ai agents",
-  ],
-  robots: {
-    index: true,
-    follow: true,
-  },
-  category: "developer tools",
 };
 
-export const viewport = {
-  themeColor: "#0e0c0a",
-  width: "device-width",
-  initialScale: 1,
-};
+export const viewport = { themeColor: "#0e0c0a", colorScheme: "dark" as const };
 
 export default function RootLayout({
   children,
@@ -74,9 +53,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${fraunces.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${fraunces.variable} ${geistMono.variable} antialiased`}
     >
-      <body className="min-h-full flex flex-col relative">{children}</body>
+      <body>{children}</body>
     </html>
   );
 }

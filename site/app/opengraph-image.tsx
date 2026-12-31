@@ -1,101 +1,70 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const alt = "logmind — infinite context for every agent you ever hire";
+export const alt =
+  "Write down why. logmind is a small command-line tool that keeps the reasons behind a project’s changes.";
 
-// Editorial OG card — warm-ink background, large serif wordmark with the
-// oxide-red dot, mono tagline + URL. Single source of truth for the social
-// preview on Twitter, LinkedIn, Slack, Discord, etc.
-export default async function OG() {
+const font = (file: string) =>
+  readFile(join(process.cwd(), "app/_fonts", file));
+
+export default async function OpenGraphImage() {
+  const stop = <span style={{ color: "#c44536" }}>.</span>;
   return new ImageResponse(
     (
       <div
         style={{
           width: "100%",
           height: "100%",
-          background: "#0e0c0a",
-          color: "#f1ece3",
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          padding: "72px 96px",
-          fontFamily: "serif",
-          position: "relative",
+          padding: "64px 72px",
+          background: "#0e0c0a",
+          color: "#f1ece3",
+          fontFamily: "Fraunces",
         }}
       >
-        {/* Top rule + URL */}
+        <div style={{ display: "flex", fontSize: 48, letterSpacing: "-0.02em" }}>
+          logmind{stop}
+        </div>
         <div
           style={{
             display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            fontFamily: "monospace",
-            fontSize: 18,
-            color: "#8a8278",
-            letterSpacing: "0.18em",
-            textTransform: "uppercase",
+            fontSize: 188,
+            lineHeight: 1,
+            letterSpacing: "-0.04em",
+            whiteSpace: "pre",
           }}
         >
-          <span>logmind.dev</span>
-          <span>v2.0 ⁄ MIT</span>
+          Write down <span style={{ fontStyle: "italic" }}>why</span>
+          {stop}
         </div>
-
-        {/* Main composition */}
-        <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
-          <div
-            style={{
-              fontSize: 184,
-              fontWeight: 600,
-              letterSpacing: "-0.04em",
-              lineHeight: 0.92,
-              display: "flex",
-              alignItems: "baseline",
-            }}
-          >
-            <span>logmind</span>
-            <span style={{ color: "#c44536", marginLeft: -10 }}>.</span>
-          </div>
-          <div
-            style={{
-              fontSize: 44,
-              fontStyle: "italic",
-              color: "#f1ece3",
-              maxWidth: 1000,
-              lineHeight: 1.15,
-              letterSpacing: "-0.01em",
-              display: "flex",
-              flexWrap: "wrap",
-              alignItems: "baseline",
-              gap: 0,
-            }}
-          >
-            <span>Infinite context</span>
-            <span style={{ color: "#c44536", fontStyle: "normal" }}>.&nbsp;</span>
-            <span style={{ color: "#8a8278" }}>
-              For every agent you ever hire.
-            </span>
-          </div>
-        </div>
-
-        {/* Bottom mono caption */}
         <div
           style={{
             display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            fontFamily: "monospace",
-            fontSize: 18,
-            color: "#8a8278",
-            letterSpacing: "0.08em",
+            fontSize: 44,
+            lineHeight: 1.3,
+            textWrap: "balance",
           }}
         >
-          <span>$ brew install logmind</span>
-          <span style={{ color: "#c44536" }}>●</span>
-          <span>$ curl logmind.dev/install.sh | sh</span>
+          A small command-line tool that keeps the reasons behind a project’s
+          changes.
         </div>
       </div>
     ),
-    size,
+    {
+      ...size,
+      fonts: [
+        { name: "Fraunces", data: await font("fraunces-light.ttf") },
+        {
+          name: "Fraunces",
+          data: await font("fraunces-light-italic.ttf"),
+          style: "italic",
+        },
+      ],
+    },
   );
 }
