@@ -38,7 +38,7 @@ brew upgrade thrillmade/tap/logmind
 ## curl one-liner
 
 ```bash
-curl -fsSL logmind.dev/install.sh | bash
+curl -fsSL https://logmind.dev/install.sh | bash
 ```
 
 Detects your OS + architecture, downloads the matching tarball from the
@@ -50,13 +50,13 @@ Override defaults:
 
 ```bash
 # Install system-wide
-curl -fsSL logmind.dev/install.sh | bash -s -- --prefix=/usr/local
+curl -fsSL https://logmind.dev/install.sh | bash -s -- --prefix=/usr/local
 
 # Pin to a specific version (flag form)
-curl -fsSL logmind.dev/install.sh | bash -s -- --version=v1.2.0
+curl -fsSL https://logmind.dev/install.sh | bash -s -- --version=v1.2.0
 
 # Pin to a specific version (env form — equivalent, lower precedence than --version)
-LOGMIND_VERSION=v1.2.0 curl -fsSL logmind.dev/install.sh | bash
+curl -fsSL https://logmind.dev/install.sh | LOGMIND_VERSION=v1.2.0 bash
 ```
 
 Re-running the installer when the same version is already installed
@@ -154,9 +154,9 @@ pipx install logmind
 ```
 
 The deprecated path is documented for users on long-lived consumer
-repos that haven't yet swapped pip-install for brew/curl in their
-workflow YAML. Migration is a one-line change in your CI: replace
-`pip install logmind==0.6.X` with `brew install thrillmade/tap/logmind`.
+repos that still pin it. 2.0 has nothing to run in CI, so there's nothing to
+replace `pip install logmind==0.6.X` with there. To take the old workflows out,
+follow [Moving an old project over](design.md#moving-an-old-project-over).
 
 ## Troubleshooting
 
