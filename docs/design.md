@@ -100,7 +100,7 @@ When to write one, and how to write it by hand: https://github.com/thrillmade/lo
 
 "Newer" is above v11. "Not committed" is another block that the file in `HEAD`, at the path a link really leads to, doesn't hold, line endings aside. Where the disk ignores case, `HEAD` may spell that path's file name another way, such as `agents.md`. A BOM before the start marker stays where it is.
 
-Then it prints the first line below if `CLAUDE.md` exists without `@AGENTS.md`. Next, if `docs/decisions.md` or `docs/decisions-archive.md` holds an entry, or is a link out of the repository or into `.git`, and `.logmind/config.yml` or `docs/decisions.md` is missing, it prints:
+Then it prints the first line below if `CLAUDE.md` exists without `@AGENTS.md`. Next, if `docs/decisions.md` or `docs/decisions-archive.md` holds an entry, or is there but behind a link out of the repository or into `.git`, and `.logmind/config.yml` or `docs/decisions.md` is missing, it prints:
 
 ```
 A 1.x logmind init would erase the old entries in docs/. To stop that, make .logmind/config.yml and docs/decisions.md, even empty, where missing.

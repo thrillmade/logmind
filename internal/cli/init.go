@@ -137,7 +137,8 @@ func leftOver(root string, stdout io.Writer) (failed error) {
 	old := slices.ContainsFunc(entries, func(e decisions.Entry) bool { return !strings.HasPrefix(e.Path, "docs/decisions-branches/") })
 	// Read won't follow a link out or into .git, so what is there may be old entries.
 	for _, name := range []string{"docs/decisions.md", "docs/decisions-archive.md"} {
-		if _, err := decisions.Inside(root, name); err != nil && !errors.Is(err, fs.ErrNotExist) {
+		_, err := os.Stat(filepath.Join(root, name))
+		if _, out := decisions.Inside(root, name); err == nil && out != nil {
 			old = true
 		}
 	}

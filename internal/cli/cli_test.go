@@ -691,6 +691,19 @@ func TestInitWarnsThatOldEntriesAreNotProtected(t *testing.T) {
 			t.Errorf("%s linked out: it now holds %q", name, got)
 		}
 	}
+	// docs itself may lead out, or be a file: with no old decision file there, nothing can be erased.
+	for name, make := range map[string]func(docs string) error{
+		"docs linked out": func(docs string) error { return os.Symlink(t.TempDir(), docs) },
+		"docs is a file":  func(docs string) error { return os.WriteFile(docs, nil, 0o644) },
+	} {
+		dir := newRepo(t)
+		if err := make(filepath.Join(dir, "docs")); err != nil {
+			t.Fatal(err)
+		}
+		if _, out, _ := run(dir, "init"); strings.Contains(out, warning) {
+			t.Errorf("%s: %q", name, out)
+		}
+	}
 	if !strings.Contains(read(t, "../..", "docs/design.md"), warning) {
 		t.Error("the warning is not the one in docs/design.md")
 	}
