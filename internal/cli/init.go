@@ -135,6 +135,13 @@ func leftOver(root string, stdout io.Writer) (failed error) {
 	// Without both of these, a 1.x init writes over the old decision files.
 	entries, _, _ := decisions.Read(root)
 	old := slices.ContainsFunc(entries, func(e decisions.Entry) bool { return !strings.HasPrefix(e.Path, "docs/decisions-branches/") })
+	// Read won't follow a link out or into .git, so what is there may be old entries.
+	for _, name := range []string{"docs/decisions.md", "docs/decisions-archive.md"} {
+		_, err := os.Stat(filepath.Join(root, name))
+		if _, out := decisions.Inside(root, name); err == nil && out != nil {
+			old = true
+		}
+	}
 	for _, name := range []string{".logmind/config.yml", "docs/decisions.md"} {
 		if _, err := os.Stat(filepath.Join(root, name)); old && errors.Is(err, fs.ErrNotExist) {
 			fmt.Fprintln(stdout, "A 1.x logmind init would erase the old entries in docs/. To stop that, make .logmind/config.yml and docs/decisions.md, even empty, where missing.")

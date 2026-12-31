@@ -15,6 +15,13 @@ updates:
         update-types:
           - "minor"
           - "patch"
+    ignore:
+      # Take each out when eslint-config-next allows it. Version 16.5.3 allows
+      # typescript below 6.1.0, and 3 of the plugins it brings stop at eslint 9.
+      - dependency-name: "typescript"
+        versions: [">=6.1.0"]
+      - dependency-name: "eslint"
+        versions: [">=10"]
 
   - package-ecosystem: "github-actions"
     directory: "/"

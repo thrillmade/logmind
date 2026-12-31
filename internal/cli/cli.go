@@ -42,6 +42,7 @@ var short = map[string]string{"--help": "-h", "--reasoning": "-r", "--alternativ
 type arguments struct {
 	words []string
 	flags map[string][]string
+	bare  string // the first -a or -i with nothing after it, as it was typed
 }
 
 // Run runs one logmind command from dir and returns its exit code.
@@ -80,6 +81,8 @@ func Run(dir string, args []string, stdout, stderr io.Writer) int {
 	switch {
 	case bad != "":
 		return unknown(stderr, bad)
+	case a.bare != "":
+		return refuse(stderr, a.bare+" takes a value after it. Run logmind --help.")
 	case name == "log":
 		return runLog(dir, a, stdout, stderr)
 	case name == "timeline":
@@ -112,6 +115,8 @@ func parse(args, known []string) (a arguments, bad string) {
 			if !attached && i+1 < len(args) {
 				i++
 				value = args[i]
+			} else if !attached && a.bare == "" && (flag == "-a" || flag == "-i") {
+				a.bare = arg
 			}
 		} else if !slices.Contains(known, flag) {
 			return a, arg

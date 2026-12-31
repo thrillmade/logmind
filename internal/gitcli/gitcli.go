@@ -3,6 +3,7 @@ package gitcli
 
 import (
 	"errors"
+	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
@@ -32,9 +33,26 @@ func Branch(root string) string {
 }
 
 // Committed is what HEAD holds of the file at path. It is asked from the file's
-// folder, so a file in a submodule is looked up there.
+// folder, so a file in a submodule is looked up there. Where the disk ignores
+// case, HEAD may hold the file under another spelling of its name.
 func Committed(path string) (string, error) {
-	return output(filepath.Dir(path), "cat-file", "blob", "HEAD:./"+filepath.Base(path))
+	dir, name := filepath.Dir(path), filepath.Base(path)
+	held, failed := output(dir, "cat-file", "blob", "HEAD:./"+name)
+	if failed == nil {
+		return held, nil
+	}
+	names, _ := output(dir, "ls-tree", "-z", "--name-only", "HEAD")
+	file, _ := os.Stat(path)
+	for _, other := range strings.Split(names, "\x00") {
+		if !strings.EqualFold(other, name) {
+			continue
+		}
+		// Only where both spellings lead to 1 file.
+		if info, err := os.Stat(filepath.Join(dir, other)); err == nil && os.SameFile(info, file) {
+			return output(dir, "cat-file", "blob", "HEAD:./"+other)
+		}
+	}
+	return held, failed
 }
 
 // HooksDir is the folder git runs hooks from.

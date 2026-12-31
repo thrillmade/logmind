@@ -152,7 +152,7 @@ release:
 
     ## Install
 
-    - **Homebrew (macOS):** `brew install thrillmade/tap/logmind`
+    - **Homebrew (macOS and Linux):** `brew install thrillmade/tap/logmind`
     - **Curl (macOS / Linux):** `curl -fsSL https://logmind.dev/install.sh | bash`
     - **Manual:** download the matching `logmind_VERSION_OS_ARCH.tar.gz`
       from the assets below, extract `logmind`, drop into `$PATH`.

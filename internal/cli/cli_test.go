@@ -236,12 +236,14 @@ func TestARefusalWritesNothing(t *testing.T) {
 		args  []string
 		want  string
 	}{
-		"no reason":    {nil, []string{"log", "t"}, noReason},
-		"blank reason": {nil, []string{"log", "t", "-r", " \n"}, noReason},
-		"no value":     {nil, []string{"log", "t", "-r"}, noReason},
-		"no title":     {nil, []string{"log", "-r", "w"}, noTitle},
-		"2 titles":     {nil, []string{"log", "a", "b", "-r", "w"}, noTitle},
-		"blank title":  {nil, []string{"log", "\n", "-r", "w"}, noTitle},
+		"no reason":      {nil, []string{"log", "t"}, noReason},
+		"blank reason":   {nil, []string{"log", "t", "-r", " \n"}, noReason},
+		"no value":       {nil, []string{"log", "t", "-r"}, noReason},
+		"no alternative": {nil, []string{"log", "t", "-r", "w", "-a"}, "-a takes a value after it. Run logmind --help."},
+		"no implication": {nil, []string{"log", "t", "-r", "w", "--implication"}, "--implication takes a value after it. Run logmind --help."},
+		"no title":       {nil, []string{"log", "-r", "w"}, noTitle},
+		"2 titles":       {nil, []string{"log", "a", "b", "-r", "w"}, noTitle},
+		"blank title":    {nil, []string{"log", "\n", "-r", "w"}, noTitle},
 		"detached": {func(t *testing.T, dir string) {
 			git(t, dir, "commit", "-q", "--allow-empty", "-m", "1")
 			git(t, dir, "switch", "-q", "--detach")
@@ -638,6 +640,20 @@ func TestInitReplacesWhatGitHolds(t *testing.T) {
 	}
 }
 
+// HEAD has the name as it was committed, and the disk takes either.
+func TestInitReplacesABlockCommittedInAnotherCase(t *testing.T) {
+	dir := newRepo(t)
+	commit(t, dir, "agents.md", "<!-- logmind-start -->\nold\n<!-- logmind-end -->\n")
+	anyCase(t, dir)
+	code, out, errs := run(dir, "init")
+	if code != 0 || out != "Replaced the logmind block in AGENTS.md. The old one is in git.\n" || errs != "" {
+		t.Fatalf("%d %q %q", code, out, errs)
+	}
+	if got := read(t, dir, "agents.md"); got != block+"\n" {
+		t.Fatalf("%q", got)
+	}
+}
+
 func TestInitWarnsThatOldEntriesAreNotProtected(t *testing.T) {
 	const warning = "A 1.x logmind init would erase the old entries in docs/. To stop that, make .logmind/config.yml and docs/decisions.md, even empty, where missing.\n"
 	entry := "## 2026-01-01 10:00 - old\n"
@@ -658,6 +674,34 @@ func TestInitWarnsThatOldEntriesAreNotProtected(t *testing.T) {
 		}
 		if code, out, errs := run(dir, "init"); code != 0 || strings.Contains(out, warning) != c.warns {
 			t.Errorf("%s: %d %q %q", name, code, out, errs)
+		}
+	}
+	// What a link out leads to isn't read, so it may hold entries.
+	for _, name := range []string{"docs/decisions.md", "docs/decisions-archive.md"} {
+		dir, outside := newRepo(t), t.TempDir()
+		write(t, outside, "f", entry)
+		os.MkdirAll(filepath.Join(dir, "docs"), 0o755)
+		if err := os.Symlink(filepath.Join(outside, "f"), filepath.Join(dir, name)); err != nil {
+			t.Fatal(err)
+		}
+		if code, out, errs := run(dir, "init"); code != 0 || !strings.Contains(out, warning) || errs != "" {
+			t.Errorf("%s linked out: %d %q %q", name, code, out, errs)
+		}
+		if got := read(t, outside, "f"); got != entry {
+			t.Errorf("%s linked out: it now holds %q", name, got)
+		}
+	}
+	// docs itself may lead out, or be a file: with no old decision file there, nothing can be erased.
+	for name, make := range map[string]func(docs string) error{
+		"docs linked out": func(docs string) error { return os.Symlink(t.TempDir(), docs) },
+		"docs is a file":  func(docs string) error { return os.WriteFile(docs, nil, 0o644) },
+	} {
+		dir := newRepo(t)
+		if err := make(filepath.Join(dir, "docs")); err != nil {
+			t.Fatal(err)
+		}
+		if _, out, _ := run(dir, "init"); strings.Contains(out, warning) {
+			t.Errorf("%s: %q", name, out)
 		}
 	}
 	if !strings.Contains(read(t, "../..", "docs/design.md"), warning) {
