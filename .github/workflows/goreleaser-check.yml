@@ -5,8 +5,8 @@ name: goreleaser-check
 # misconfigured GoReleaser block BEFORE the first real tag push, where
 # a config bug would burn an irreversible version number.
 #
-# Runs on PRs targeting main (and later main, post-cutover)
-# whose diff touches the release-pipeline surface area. Doesn't run on
+# Runs on PRs targeting main or dev whose diff touches the
+# release-pipeline surface area. Doesn't run on
 # every PR — the snapshot build takes ~30s of runner time, no need to
 # pay it on doc-only / unrelated PRs.
 #
@@ -28,6 +28,7 @@ on:
   pull_request:
     branches:
       - main
+      - dev
     paths:
       - '.goreleaser.yaml'
       - '.github/workflows/goreleaser-check.yml'
@@ -95,3 +96,12 @@ jobs:
           fi
           echo "Testing: $BIN"
           "$BIN" --version
+          # Without it, the -X path in .goreleaser.yaml no longer matches the
+          # code, and every release would print the version written there.
+          if ! "$BIN" --version | grep -q -- '-snapshot-'; then
+            echo "::error::the release version didn't reach the program"
+            exit 1
+          fi
+
+      - name: Show the Homebrew cask
+        run: cat dist/homebrew/Casks/logmind.rb
