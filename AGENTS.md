@@ -6,6 +6,12 @@ Code, Cline, Continue, Aider, Amazon Q, ...) read this file directly. Per-tool
 files like `CLAUDE.md` or `.cursorrules` are stubs that point here so the
 guidance lives in one place.
 
+## How work lands here
+
+Finished work goes into `dev`, through clud-bug. When a piece is finished and committed, `clud-bug review <commit>` prints the briefs. Send each one whole to its own `reviewer` agent, fix what blocks, push, open a pull request into `dev`, and run `clud-bug land <pull request>` once every check has finished. [clud-bug's review record](https://github.com/thrillmade/clud-bug/blob/main/docs/review-record.md) has the rest. Only the owner merges into `main`.
+
+Write each reason with `logmind log --no-commit`, then commit that file by name, with your own files. Without `--no-commit`, logmind 1.x commits every changed file in the folder. [The design for 2.0](docs/design.md) takes that out, along with the generated pages, their workflows, and the block below.
+
 <!-- logmind-start -->
 <!-- logmind-block-version: v10-pointer -->
 ## Decision logging — `logmind log` is REQUIRED for substantive commits
@@ -55,14 +61,3 @@ go test ./...               # run the full suite
 go vet ./...                # static checks
 gofmt -l .                  # list any unformatted files
 ```
-
-<!-- clud-bug-start -->
-<!-- clud-bug-block-version: v3-app -->
-## clud-bug — Claude PR review
-
-**PR reviews:** automated via the `clud-bug[bot]` GitHub App (installed at the thrillmade org). No per-repo workflow needed. See <https://github.com/thrillmade/clud-bug-app> for the App source and the `.claude/skills/.clud-bug.json` manifest for skill selection.
-
-Collaboration rules — fix-push flow, skill structure, comment format — live in the bundled [`clud-bug-collaboration` skill](.claude/skills/clud-bug-collaboration/SKILL.md). Read that skill before pushing fixes addressing prior review threads.
-
-For agent invocations of the `clud-bug` CLI, prefer `CLUD_BUG_QUIET=1` (or pass `--quiet`) — suppresses progress chatter and emits a single `ok <key-value>` summary line per command.
-<!-- clud-bug-end -->
