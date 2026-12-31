@@ -1,3 +1,0 @@
-⚠  25 lines changed without updating docs/decisions.md.
-   Log this decision: logmind log "Your decision here"
-   To skip this check: git commit --no-verify

@@ -1,10 +1,10 @@
+# Keep this file: without it, a 1.x logmind init erases docs/decisions.md.
 git:
   auto_commit: true
   auto_push: true
   commit_message_template: 'logmind: {decision}'
   auto_rebase: false
 decisions:
-  max_recent: 20
   branch_aware: true
 file_structure:
   auto_update: true
@@ -40,5 +40,3 @@ privacy_scanner:
   org_domains: []
   severity_overrides: {}
 allow_promote_from_private: false
-context:
-  spec_file: docs/spec.md

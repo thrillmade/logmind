@@ -1,96 +1,132 @@
 @import "tailwindcss";
 
 :root {
-  /* Editorial palette — warm ink, cream paper, single oxide accent. */
   --background: #0e0c0a;
   --foreground: #f1ece3;
-  --muted: #8a8278;
+  /* APCA on --background: foreground Lc 95, soft Lc 82, muted Lc 64. */
+  --soft: #ddd6cb;
+  --muted: #c0b7aa;
+  /* Red is for full stops and underlines, not for words. */
   --accent: #c44536;
-  --accent-soft: #e07a5f;
+  --mark: #3b1712;
+  --edge: #7d7368;
   --rule: #2a2522;
-  --code-bg: #161310;
-  --paper: #f1ece3;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-soft: var(--soft);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
-  --color-accent-soft: var(--accent-soft);
+  --color-edge: var(--edge);
   --color-rule: var(--rule);
-  --color-code-bg: var(--code-bg);
-  --color-paper: var(--paper);
 
-  --font-display: var(--font-fraunces);
-  --font-body: var(--font-fraunces);
-  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, Menlo, monospace;
 }
 
-html, body {
+html {
   background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  color: var(--soft);
+  font-family: var(--font-display);
   font-feature-settings: "ss01", "ss02";
-  /* Belt-and-suspenders: no inner element should ever push the document
-     wide. overflow-x: clip (vs hidden) keeps position: sticky working. */
-  overflow-x: clip;
+  scroll-padding-top: 2rem;
 }
 
-/* Subtle paper-grain — SVG noise inlined as data URI; ships once. */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0.035;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.92' numOctaves='2' seed='3'/><feColorMatrix values='0 0 0 0 0.95  0 0 0 0 0.92  0 0 0 0 0.86  0 0 0 1 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
-  mix-blend-mode: screen;
+.display {
+  color: var(--foreground);
+  font-weight: 300;
+  font-variation-settings: "SOFT" 50;
+  letter-spacing: -0.025em;
+}
+
+/* 2 lines on a phone or tablet, 1 line across the page from 1024px. */
+.headline {
+  --size: clamp(4rem, 20.5vw, 11rem);
+  font-size: var(--size);
+  line-height: 0.92;
+  letter-spacing: -0.04em;
+  font-variation-settings: "opsz" 144, "SOFT" 50;
+}
+@media (min-width: 64rem) {
+  .headline {
+    --size: clamp(9rem, 14.6vw, 12.5rem);
+  }
+}
+/* Chrome and Edge before 125 have no round(), and keep the size above. */
+@supports (font-size: round(1rem, 1rem)) {
+  .headline {
+    font-size: round(var(--size), 0.25rem);
+  }
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
+code,
+pre,
+.font-mono {
+  font-family: var(--font-mono);
+  font-feature-settings: normal;
+  font-variation-settings: normal;
+  letter-spacing: 0;
+}
+
+/* Mono looks bigger than Fraunces at the same size. */
+:is(p, li) > code:not(.wrap) {
+  font-size: 0.88em;
+}
+
+/* Long lines wrap where they can, and break only where they must. */
+.wrap {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+mark {
+  white-space: normal;
+  background: var(--mark);
+  color: var(--foreground);
+  padding-block: 0.25em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.link {
+  color: var(--foreground);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+.link:hover {
+  text-decoration-color: currentColor;
+}
+
+:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 4px;
+  border-radius: 2px;
 }
 
 ::selection {
   background: var(--accent);
-  color: var(--paper);
+  color: #fff;
 }
 
-.display {
-  font-variation-settings: "opsz" 144, "SOFT" 50, "WONK" 0;
-  letter-spacing: -0.025em;
+/* The logo is a light gray picture, so forced colors can't recolor it. */
+@media (forced-colors: active) and (prefers-color-scheme: light) {
+  .logo {
+    filter: brightness(0);
+  }
 }
 
-.lead::first-letter {
-  font-family: var(--font-fraunces);
-  font-weight: 600;
-  font-size: 4em;
-  line-height: 0.85;
-  float: left;
-  margin: 0.08em 0.12em 0 0;
-  color: var(--accent);
-  font-variation-settings: "opsz" 144;
+/* The copy button needs a script, so it isn't shown without one. */
+@media (scripting: none) {
+  .copy {
+    display: none;
+  }
 }
-
-.marginalia {
-  font-family: var(--font-geist-mono);
-  font-size: 0.65rem;
-  letter-spacing: 0.18em;
-  color: var(--muted);
-  text-transform: uppercase;
-}
-
-@keyframes rise {
-  from { opacity: 0; transform: translateY(10px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-.rise {
-  animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-}
-@media (prefers-reduced-motion: reduce) {
-  .rise { animation: none; opacity: 1; transform: none; }
-}
-
-html { scroll-padding-top: 6rem; }
-
-/* (The .ornament side-rule decoration is intentionally removed —
-   sections now lead with a proper H2 heading; the section's own
-   border-t is the sole divider, no doubling.) */

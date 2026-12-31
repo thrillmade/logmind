@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Otherwise `next dev` writes its own AGENTS.md here.
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   async rewrites() {
     return [
       // Proxy /install.sh -> raw GitHub installer script so users can run

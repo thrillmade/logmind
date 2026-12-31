@@ -3,9 +3,8 @@
 logmind ships as a single self-contained binary. Pick the install method
 that matches your platform and preferences.
 
-> **Heads up:** v2.0.0 is the current release line (Go binary, main
-> branch). v0.6.x Python users — see the
-> [Deprecated: Python install](#deprecated-python-install) section.
+> **Still on the v0.6.x Python package?** See
+> [Deprecated: Python install](#deprecated-python-install).
 
 ## Homebrew (recommended on macOS)
 
@@ -16,8 +15,8 @@ brew install thrillmade/tap/logmind
 This installs the latest signed + notarized release from
 [`thrillmade/homebrew-tap`](https://github.com/thrillmade/homebrew-tap),
 keyed to your CPU architecture (Apple Silicon, Intel). Brew handles
-`$PATH` setup for you. The tap ships a macOS-only cask — on Linux, use the
-[curl one-liner](#curl-one-liner) below.
+`$PATH` setup for you. On Linux, use the [curl one-liner](#curl-one-liner)
+below.
 
 The fully-qualified name (`thrillmade/tap/logmind`) auto-trusts the cask
 under Homebrew 6.0.0's [tap trust](https://docs.brew.sh/Tap-Trust) rules,
@@ -37,7 +36,7 @@ brew upgrade thrillmade/tap/logmind
 ## curl one-liner
 
 ```bash
-curl -fsSL logmind.dev/install.sh | bash
+curl -fsSL https://logmind.dev/install.sh | bash
 ```
 
 Detects your OS + architecture, downloads the matching tarball from the
@@ -49,13 +48,13 @@ Override defaults:
 
 ```bash
 # Install system-wide
-curl -fsSL logmind.dev/install.sh | bash -s -- --prefix=/usr/local
+curl -fsSL https://logmind.dev/install.sh | bash -s -- --prefix=/usr/local
 
 # Pin to a specific version (flag form)
-curl -fsSL logmind.dev/install.sh | bash -s -- --version=v2.0.0
+curl -fsSL https://logmind.dev/install.sh | bash -s -- --version=v1.2.0
 
 # Pin to a specific version (env form — equivalent, lower precedence than --version)
-LOGMIND_VERSION=v2.0.0 curl -fsSL logmind.dev/install.sh | bash
+curl -fsSL https://logmind.dev/install.sh | LOGMIND_VERSION=v1.2.0 bash
 ```
 
 Re-running the installer when the same version is already installed
@@ -68,29 +67,8 @@ too many shells, too easy to clobber the wrong thing.
 
 ## GitHub Actions
 
-For CI use the [`thrillmade/setup-logmind`](https://github.com/thrillmade/setup-logmind)
-action instead of curl-install:
-
-```yaml
-- uses: thrillmade/setup-logmind@v1
-  with:
-    token: ${{ github.token }}
-- run: logmind check-links
-```
-
-The `token: ${{ github.token }}` line matters: composite actions can't
-default an input to `github.token`, so without it setup-logmind's
-release-lookup call is anonymous — shared GitHub-hosted-runner IP
-ranges routinely exhaust the unauthenticated `api.github.com` rate
-limit and 403 before logmind installs. Pass it explicitly.
-
-`logmind init` (v1.1.0+) installs a `.github/dependabot.yml` block that
-groups `thrillmade/*` action bumps, so Dependabot opens one PR per
-logmind release. You pin once and the ecosystem keeps you current.
-
-If `curl logmind.dev/install.sh | bash` ever slips into a workflow
-file, the installer detects `GITHUB_ACTIONS=true` and prints a one-line
-nudge at the end of the run pointing at `setup-logmind`.
+logmind has nothing to run in CI. A workflow that still calls an old command
+does nothing and passes.
 
 ## Manual download
 
@@ -110,15 +88,15 @@ shasum -a 256 logmind_VERSION_OS_ARCH.tar.gz
 If you have Go 1.22 or newer:
 
 ```bash
-go install github.com/thrillmade/logmind/cmd/logmind@latest
+go install github.com/thrillmade/logmind/v2/cmd/logmind@latest
 ```
 
-Builds the latest tagged release into `$(go env GOPATH)/bin/logmind`.
+Builds the latest 2.x release into `$(go env GOPATH)/bin/logmind`.
 
-For a specific tag:
+1.x has no `/v2` in its path:
 
 ```bash
-go install github.com/thrillmade/logmind/cmd/logmind@v2.0.0
+go install github.com/thrillmade/logmind/cmd/logmind@v1.2.0
 ```
 
 Or clone + build:
@@ -157,13 +135,10 @@ target Linux.
 
 ```bash
 logmind --version
-# logmind 2.0.0 (spec 1.5.0)
+# logmind 2.0.0
 ```
 
-The `--version` line is the protocol contract — downstream tooling
-(clud-bug, tokenomics, agent-skills) reads it to detect protocol skew.
-If the line doesn't appear or the format differs, your install is broken
-or running an older version.
+1.x versions add the spec version, as in `logmind 1.2.0 (spec 0.1.1)`.
 
 ## Deprecated: Python install
 
@@ -176,9 +151,9 @@ pipx install logmind
 ```
 
 The deprecated path is documented for users on long-lived consumer
-repos that haven't yet swapped pip-install for brew/curl in their
-workflow YAML. Migration is a one-line change in your CI: replace
-`pip install logmind==0.6.X` with `brew install thrillmade/tap/logmind`.
+repos that still pin it. 2.0 has nothing to run in CI, so there's nothing to
+replace `pip install logmind==0.6.X` with there. To take the old workflows out,
+follow [Moving an old project over](design.md#moving-an-old-project-over).
 
 ## Troubleshooting
 

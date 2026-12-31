@@ -1,149 +1,91 @@
 ---
 name: logmind
-description: |
-  MUST be loaded for any task in a project that uses logmind (detect by:
-  .logmind/config.yml at repo root, or AGENTS.md / CLAUDE.md mentioning
-  logmind, or docs/decisions.md present). Use BEFORE writing >20 lines of
-  new code, BEFORE choosing between alternatives, BEFORE adding a
-  dependency, BEFORE modifying existing functionality, BEFORE making any
-  security or performance trade-off, BEFORE renaming or moving any
-  significant module. Logging is part of the work, not after it. Also use
-  to read prior decisions before starting any task in such a project so
-  you don't re-litigate something already decided.
+description: >-
+  Use in any project that keeps its reasons with logmind: there is a
+  docs/decisions-branches/ folder or a .logmind/config.yml file, or AGENTS.md or
+  CLAUDE.md mentions logmind. Load it before you change how something already
+  works, and whenever you choose one way over another, add or drop a dependency,
+  trade away safety, speed, or money, or decide not to do something. Also load
+  it when someone asks why the project does something a certain way, or asks you
+  to log, record, or write down a decision. Not for application logs, changelogs,
+  or commit messages.
 ---
 
-# logmind: log decisions as you work
+# logmind: read why, and write down why
 
-If the current project contains `.logmind/config.yml` or its `AGENTS.md`
-mentions logmind, this skill applies. Log a decision **before** writing
-non-trivial code, not after.
+This project keeps the reasons behind its choices in files under `docs/`. Read them before you change something, and add one when you decide something. Run every command here from the top folder of the repository.
 
-## When to log
-
-Log a decision whenever you:
-
-- Make an architectural or design choice
-- Choose between alternative approaches
-- Write significant new code (> 20 lines or a new module)
-- Modify existing functionality in a non-obvious way
-- Add or remove a dependency
-- Make a security or performance decision
-
-When in doubt, log it. A short decision entry is cheap; recovering missing
-context months later is not.
-
-## How to log
+## Read before you change something
 
 ```bash
-logmind log "Use PostgreSQL for primary database" \
-  -r "Need ACID compliance and complex joins" \
-  -a "MongoDB" -a "SQLite" \
-  -i "Connection pooling required" \
-  -i "Schema migrations needed"
+logmind timeline
+grep -rni "session" docs/decisions*
 ```
 
-`logmind log` *is* the commit primitive: default `--stage all` sweeps the
-whole working tree into one commit (the decision and the code that
-prompted it, together). Pass `--stage scoped` to commit only the decision
-file + its companion docs when you have unrelated WIP.
+The first prints only some of the reasons, and in old versions only their titles. So always run the second too, with a word for the thing you're about to change, and try another word if it finds nothing. Then open the file and read the whole entry.
 
-## Branch-aware logging
+If a reason speaks against what you're about to do, check whether it still holds. If it does, keep to it, or ask the person you're working for. If it doesn't, make the change, and write a new entry that says what's different now.
 
-When you are on a feature branch (anything other than the project's default
-branch), the entry is written to
-`docs/decisions-branches/<sanitized-branch>.md` rather than
-`docs/decisions.md`. On PR merge, a GitHub Action appends a one-line
-summary linking the PR + the per-branch file to `docs/decisions.md`. You do
-not need to manage this routing — `logmind log` does it automatically.
+## When to write one
 
-## Reading prior context
+Write one when you chose between 2 or more ways to do it, changed how something works on purpose, added or dropped a dependency, traded away safety, speed, or money, or decided not to do something.
 
-Before starting non-trivial work, read in order:
+Don't write one for typos, formatting, version bumps, or a fix with only 1 sensible way to do it. Write 1 for each decision, not 1 for each commit.
 
-1. **`docs/timeline.md`** — the main-canonical, source-derived union of
-   every decision across every branch; start here.
-2. **`docs/decisions.md`** — direct-on-main decisions in detail (20 most
-   recent).
-3. **`docs/decisions-branches/<your-branch>.md`** (if present) — decisions
-   made earlier on the same feature branch.
-4. **`docs/file-structure.md`** — current project tree.
-5. The project's **spec file**, if configured (`context.spec_file` in
-   `.logmind/config.yml`, typically `docs/spec.md`) — the forward-looking
-   contract to build toward, not just the history behind you.
+## Write a good title
 
-`logmind context` bundles the file structure + timeline (and the spec
-file, when configured) into one cache-friendly read — prefer it over
-piecing this together by hand.
+Say what was decided, on 1 line, so that someone who reads only the title knows the choice. Name what you turned down when that makes it clearer.
+
+- Bad: "Update session handling". It says where you worked, not what you chose.
+- Good: "Keep sessions in the database, not in memory".
+
+## Write a good reason
+
+Write for someone who wasn't there and may want to undo it. In 2 to 4 sentences, say:
+
+- What was wrong, or what was needed. Give the fact: what broke, what you measured, or what someone asked for.
+- Why this way and not the other one.
+- What would change the answer, if you know.
+
+"Improves the session code" is a bad reason: it would fit any change to that code. The example below is a good one.
+
+Never make up a reason. If someone else decided, write the reason they gave. If they gave none, ask, or write that none was given. Leave out passwords, keys, and private details, because the file is committed. Don't write "as discussed" or give only a ticket number: the reader may have neither.
+
+## Add it
+
+Do this on the branch the change is on, before you commit:
 
 ```bash
-logmind show               # recent decisions on the current branch
-logmind show --all         # include archive
-logmind search "postgres"  # full-text across recent + archive
+logmind log "Keep sessions in the database, not in memory" --no-commit \
+  -r "Every deploy restarts the server, and a restart signed everyone out. The database is already there and survives a restart." \
+  -a "Redis: 1 more server to run" \
+  -i "Each request reads the database once more"
 ```
 
-As an agent, set `LOGMIND_QUIET=1` for terse, chainable machine output on
-the read/emit verbs (`doctor`, `file-structure`, `guard-commit`,
-`headline`, `log`, `repomap`, `search`, `show`, `timeline`): each
-suppresses progress chatter and prints a single `ok <key=value>` line.
-Other verbs currently ignore this flag.
+- **Always pass `--no-commit`.** Without it, versions before 2.0 commit every changed file. 2.0 never commits, and ignores it.
+- `-r` is the reason. `-a` is a way you turned down, and why. `-i` is something the next person has to know because of the choice. `-a` and `-i` are optional, and can repeat.
+- Inside double quotes, the shell runs anything in backticks and replaces `$NAME`. Leave backticks out, and write `\$` for a dollar sign.
+- On the repository's default branch, whatever its name, check `logmind --version` first. Before 2.0, write the entry by hand in `docs/decisions-branches/<branch>.md` instead: there `log` adds it to `docs/decisions.md`, and a later 1.x `logmind init` can erase it.
+- It prints the file it wrote to. Commit that file by name, together with the change.
+- If it fails and you can't fix what it says, write the entry by hand. Don't run `logmind init` to mend it: versions before 2.0 commit many files and can erase old entries.
 
-## Enforcement: raw `git commit` is blocked
+Never change or delete an old entry. When a decision changes, add a new one that says so.
 
-A substantive commit that bypasses `logmind log` is **blocked**, not just
-discouraged. Two layers enforce it: the git `commit-msg` hook, and (inside
-Claude Code) a PreToolUse hook that intercepts the `git commit` Bash call
-before it runs. Use `logmind log` in place of `git add` + `git commit` +
-`git push`.
+## Without logmind
 
-Escape hatches, for genuinely no-decision commits (typo fixes, dependency
-bumps):
-- Add `[skip-logmind]` to the commit subject.
-- Set `LOGMIND_ALLOW_GIT_COMMIT=1` for one command.
-- `git.enforce_commits: false` in `.logmind/config.yml` disables
-  enforcement for the whole repo.
+Writing it by hand is just as good. Add this to the end of `docs/decisions-branches/<branch>.md`, with each `/` in the branch name written as `__`. Make the folder and the file if they aren't there.
 
-## Branch summaries (headline)
+```markdown
+## YYYY-MM-DD HH:MM - <what was decided>
 
-Set a one-sentence, plain-English summary of what the **whole branch**
-does — the canonical timeline shows this line for the branch, and it's the
-first thing the next agent reads:
+**Reasoning:** <why this way and not another>
 
-```bash
-logmind headline "Add JWT session auth with refresh-token rotation"
+**Alternatives considered:** <a way you turned down>, <another>
 
-# or bundle it into a decision commit:
-logmind log "Wire refresh-token rotation" -r "..." -H "Add JWT session auth with refresh-token rotation"
+**Implications:**
+- <something the next person has to know>
+
+---
 ```
 
-A no-op on the default branch. `logmind doctor --fix` backfills a headline
-for any branch file that's missing one.
-
-## The pulse: read the advisories after `logmind log`
-
-After a successful commit, `logmind log` may print advisories to stderr —
-a stale component (workflow/hook/AGENTS.md drift; run `logmind doctor
---fix`) or spec staleness (the spec file hasn't been touched in 20+
-decisions; worth a review). These never block the commit that already
-landed — act on them anyway.
-
-## Setup (one-time, per project)
-
-If the project doesn't yet have logmind:
-
-```bash
-brew install thrillmade/tap/logmind   # or: curl -fsSL https://logmind.dev/install.sh | bash
-logmind init                          # scaffolds docs/, AGENTS.md, GH Actions, hooks
-logmind doctor                        # confirm a clean install
-```
-
-## Don'ts
-
-- **Don't run `git add` + `git commit` directly** for changes that carry a
-  decision — the enforcement hooks above will block it anyway. `logmind
-  log` writes the decision file, stages the working tree, and creates the
-  commit in one step.
-- Don't log every tiny edit. The 20-line rule is a guideline; use judgement.
-- Don't write the decision after the fact in past tense for trivial code.
-- Don't reword a decision someone else already logged — link or extend it.
-- Don't bypass the auto-commit (`--no-commit`) unless you know the project's
-  branch protection requires it.
+Use your local date and time, and leave a blank line before the heading. Keep the heading in exactly that form, or `logmind timeline` can't read its date. Leave out the 2 optional parts when there's nothing to say. The full form is in [Writing a decision](https://github.com/thrillmade/logmind/blob/main/docs/decision-format.md).
