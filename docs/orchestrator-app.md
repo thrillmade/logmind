@@ -22,8 +22,9 @@ originate from a thrillmade-owned workflow.
 
 **Duties today:**
 
-- **Release cask updates.** After every `logmind` release, opens a pull
-  request in `thrillmade/homebrew-tap` with the new Homebrew cask.
+- **Release cask updates.** After every `logmind` release except a test
+  version, opens a pull request in `thrillmade/homebrew-tap` with the new
+  Homebrew cask.
 - **Weekly skill census.** Powers `thrillmade/agent-skills`'
   `.github/workflows/skill-census.yml`, which mints a per-run installation
   token to read skill manifests across every repo in the org and file
@@ -401,8 +402,8 @@ What the steward does appears in the org audit log under the App's bot
 identity. In the GitHub UI at
 `https://github.com/organizations/thrillmade/settings/audit-log`, filter with
 `actor:skdd-steward[bot]`. Expect a pull request on `thrillmade/homebrew-tap`
-for each `v*` tag release, and `issues.create` and `issues.comment` entries from
-the weekly `skill-census.yml` run. Git pushes don't show there.
+for each release except a test version. Git pushes don't show there, and
+neither do the issues and comments from the weekly `skill-census.yml` run.
 
 **Events from before the rename** (the App was previously named
 `thrillmade-orchestrator`) still appear in the audit log and in this

@@ -31,7 +31,7 @@ Requires Go 1.22+ (matches `go.mod`'s floor).
 - `.goreleaser.yaml` — release pipeline (cross-compile, sign, brew bump)
 - `docs/` — project documentation, and the reasons behind past changes
 - `skill/` — source for the `logmind` skill published in the
-  thrillmade/agent-skills catalog (skills.sh); not shipped in the binary
+  thrillmade/thrill-skills catalog (skills.sh); not shipped in the binary
 - `site/` — marketing site (Next.js, deploys via Vercel)
 
 ## Conventions
@@ -92,8 +92,9 @@ the dev loop.)
 
 logmind releases are tag-driven. To cut `vX.Y.Z`:
 
-1. Bump `internal/version/version.go` `Version` constant (or rely on the
-   ldflags injection from `.goreleaser.yaml`).
+1. Set `Version` in `internal/version/version.go`. The release build takes its
+   version from the tag, but a copy from `go install` prints what this file
+   says.
 2. Commit and merge to `main`.
 3. Tag and push:
    ```bash
@@ -104,10 +105,16 @@ logmind releases are tag-driven. To cut `vX.Y.Z`:
    sign + notarize the macOS build, create the GitHub Release with the
    artefacts, and open a pull request in `thrillmade/homebrew-tap`.
 5. Merge that pull request. Until then, Homebrew still installs the old
-   version. If it isn't there, read the job's log: the job can pass without
-   it. Don't run the job again, because it stops at files the release already
-   has. Update `Casks/logmind.rb` by hand from the release's `SHA256SUMS`. A
-   test version, such as `v2.1.0-rc1`, never gets a pull request.
+   version. A test version, such as `v2.1.0-rc1`, never gets one.
+
+   If it isn't there, look at the release on GitHub. When the release has its
+   files, don't run the job again, because it stops at files that are there
+   already. Update `Casks/logmind.rb` by hand from `SHA256SUMS`. When there's
+   no release, or it has no files, fix what the job's log says and run it
+   again.
+6. If `skill/SKILL.md` changed, copy it into `skills/logmind/` in
+   `thrillmade/thrill-skills` with a pull request into `dev`. Keep the
+   frontmatter that catalog adds.
 
 ## Reporting issues / proposing features
 
