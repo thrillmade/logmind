@@ -218,7 +218,8 @@ export default function Home() {
         <Section title="How agents pick it up">
           <p className="display text-2xl leading-8 tracking-normal sm:text-3xl sm:leading-10">
             Many AI agents read <code>AGENTS.md</code> when they start work in a
-            project. The block <code>logmind init</code> puts there tells them
+            project. The block{" "}
+            <code className="whitespace-nowrap">logmind init</code> puts there tells them
             to <em>read the reasons</em> before they change how
             something works, and to <em>write one</em> when they choose.
           </p>

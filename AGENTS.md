@@ -27,12 +27,12 @@ When to write one, and how to write it by hand: https://github.com/thrillmade/lo
 
 ## Release infrastructure
 
-Cross-repo writes from this project's workflows (Homebrew cask bumps today;
+Cross-repo writes from this project's workflows (the Homebrew cask today;
 skill-catalog PRs later) are signed by the
 `skdd-steward[bot]` GitHub App (renamed from `thrillmade-orchestrator[bot]`;
 same App ID, key, and installation), NOT a personal PAT. See
 [`docs/orchestrator-app.md`](docs/orchestrator-app.md) for the App spec,
-permissions, ruleset bypass details, and rotation procedure.
+permissions, and rotation procedure.
 
 ## Project Overview
 

@@ -197,17 +197,16 @@ homebrew_casks:
           name: homebrew-tap
           branch: main
     directory: Casks
+    # A test version, such as v2.1.0-rc1, stays off Homebrew.
+    skip_upload: auto
     homepage: "https://logmind.dev"
     description: "Keeps the reasons behind a project's changes"
     license: "MIT"
-    # commit_author is the App that makes the commit.
-    # The numeric prefix `3951953+` is GitHub's canonical noreply-email
-    # format for App bots (the App ID followed by the slug); using this
-    # exact format ties each cask-bump commit to the App identity in
-    # GitHub's UI rather than showing it as an anonymous bot.
+    # commit_author is the App that makes the commit. The number is the bot
+    # user's ID, not the App's: only that one links the commit to the App.
     commit_author:
       name: skdd-steward[bot]
-      email: 3951953+skdd-steward[bot]@users.noreply.github.com
+      email: 290402642+skdd-steward[bot]@users.noreply.github.com
     commit_msg_template: "logmind {{ .Tag }}"
     # Post-install: strip macOS quarantine attr. logmind binaries are
     # codesigned + notarized in the release pipeline (so Gatekeeper will

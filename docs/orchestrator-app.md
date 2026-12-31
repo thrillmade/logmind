@@ -118,12 +118,13 @@ list, and the planned catalog fan-out and chore loop need the same
 coverage.
 
 **What a stolen key could do:** mint a token for every repository in the org
-that lasts 1 hour. With it, someone could read, comment, file issues, push
-branches, and open pull requests. Nothing reaches a branch that the "CI must
-pass" ruleset covers without a green `ci` check. Whether a person reviews it
-first is another matter: 2 org-wide rulesets let the App past their review
-rule. [reporulez#70](https://github.com/thrillmade/reporulez/issues/70) tracks
-taking that away.
+that lasts 1 hour, and use every permission above with it. That covers
+branches, tags, releases, pull requests, and issues. Only a repository's
+rulesets hold it back. The "CI must pass" ruleset keeps anything without a
+green `ci` check off `main` and `dev`. The review rule, in
+`16898453 org-default-protection`, doesn't stop the App, which was let past it
+to push straight to `main`. Nothing in a logmind release needs that now. At the
+first doubt, [rotate the key](#rotation-procedure).
 
 Expansion or contraction of the installed-repo list happens via the App's
 Installation settings page on the org — never re-register the App.
@@ -338,15 +339,16 @@ Then, on the release-path GoReleaser step:
           HOMEBREW_TAP_PAT: ${{ steps.app_token.outputs.token }}
 ```
 
-The snapshot path keeps `HOMEBREW_TAP_PAT: ${{ secrets.GITHUB_TOKEN }}`
-unchanged — `--skip=homebrew` is active there, so no real cross-repo
-push happens.
+The snapshot step gets the same token. It runs with `--skip=homebrew`, so
+nothing reaches the tap, but a missing secret shows up there and not in a real
+release.
 
 The `homebrew_casks` block in `.goreleaser.yaml` pushes the cask to a branch
 named for the version and opens the pull request, with that token. Its commits
 carry the App's name and
-`<APP_ID>+skdd-steward[bot]@users.noreply.github.com`, the author format GitHub
-uses for an App.
+`290402642+skdd-steward[bot]@users.noreply.github.com`. The number is the bot
+user's ID (`gh api 'users/skdd-steward%5Bbot%5D' --jq .id`), not the App's:
+with the App's, GitHub doesn't link the commit to the App.
 
 ## Verification
 
@@ -395,13 +397,12 @@ to be updated.
 
 ## Audit log expectations
 
-Every push, pull request, comment, or API call made under the steward's
-installation token appears in the org audit log under the App's bot identity.
-Verify in the GitHub UI at
-`https://github.com/organizations/thrillmade/settings/audit-log` and
-filter with `actor:skdd-steward[bot]`. Expect a push and a pull request on
-`thrillmade/homebrew-tap` for each `v*` tag release, and `issues.create` and
-`issues.comment` entries from the weekly `skill-census.yml` run.
+What the steward does appears in the org audit log under the App's bot
+identity. In the GitHub UI at
+`https://github.com/organizations/thrillmade/settings/audit-log`, filter with
+`actor:skdd-steward[bot]`. Expect a pull request on `thrillmade/homebrew-tap`
+for each `v*` tag release, and `issues.create` and `issues.comment` entries from
+the weekly `skill-census.yml` run. Git pushes don't show there.
 
 **Events from before the rename** (the App was previously named
 `thrillmade-orchestrator`) still appear in the audit log and in this
