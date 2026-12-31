@@ -107,14 +107,18 @@ logmind releases are tag-driven. To cut `vX.Y.Z`:
 5. Merge that pull request. Until then, Homebrew still installs the old
    version. A test version, such as `v2.1.0-rc1`, never gets one.
 
-   If it isn't there, look at the release on GitHub. When the release has its
-   files, don't run the job again, because it stops at files that are there
-   already. Update `Casks/logmind.rb` by hand from `SHA256SUMS`. When there's
-   no release, or it has no files, fix what the job's log says and run it
-   again.
-6. If `skill/SKILL.md` changed, copy it into `skills/logmind/` in
-   `thrillmade/thrill-skills` with a pull request into `dev`. Keep the
-   frontmatter that catalog adds.
+   If it isn't there, look at the release on GitHub:
+   - **It has all its files, `SHA256SUMS` too:** don't run the job again,
+     because it stops at files that are there already. Update
+     `Casks/logmind.rb` by hand from `SHA256SUMS`.
+   - **There's no release, or files are missing:** fix what the job's log says,
+     delete the unfinished release but not its tag, and run the job again.
+6. Look at [logmind.dev](https://logmind.dev) and try its install commands.
+7. If `skill/SKILL.md` changed, copy it into `skills/logmind/` in
+   `thrillmade/thrill-skills`, all but the `version`, `digest`, and `origin`
+   lines, which that catalog adds. Its `AGENTS.md` says how to stamp the new
+   version and note the sentences that went away. Agents get it once that
+   catalog's `dev` reaches its `main`.
 
 ## Reporting issues / proposing features
 

@@ -199,6 +199,14 @@ homebrew_casks:
     directory: Casks
     # A test version, such as v2.1.0-rc1, stays off Homebrew.
     skip_upload: auto
+    # What `brew uninstall --zap` also removes: the copy of the skill catalog
+    # that 1.x's `logmind skill push` kept. 2.0 keeps nothing outside a project.
+    # Without this block GoReleaser writes `zap :not_required`, and Homebrew
+    # before 7.0.11 refuses to load a cask with that line.
+    zap:
+      trash:
+        - "~/Library/Caches/logmind"
+        - "~/.cache/logmind"
     homepage: "https://logmind.dev"
     description: "Keeps the reasons behind a project's changes"
     license: "MIT"
