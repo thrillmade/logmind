@@ -10,7 +10,7 @@ guidance lives in one place.
 
 Finished work goes into `dev`, through clud-bug. When a piece is finished and committed, `clud-bug review <commit>` prints the briefs. Send each one whole to its own `reviewer` agent, fix what blocks, push, open a pull request into `dev`, and run `clud-bug land <pull request>` once every check has finished. [clud-bug's review record](https://github.com/thrillmade/clud-bug/blob/main/docs/review-record.md) has the rest. Only the owner merges into `main`.
 
-Write each reason with `logmind log --no-commit`, then commit that file by name, with your own files. Without `--no-commit`, logmind 1.x commits every changed file in the folder. [The design for 2.0](docs/design.md) takes that out, along with the generated pages, their workflows, and the block below.
+**This section wins over the logmind block below.** Write each reason with `logmind log --no-commit`, then commit that file by name, with your own files, using git. Without `--no-commit`, logmind 1.x commits every changed file in the folder. [The design for 2.0](docs/design.md) ends that, takes out the generated pages and their workflows, and replaces the block.
 
 <!-- logmind-start -->
 <!-- logmind-block-version: v10-pointer -->

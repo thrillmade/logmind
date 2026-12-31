@@ -65,6 +65,7 @@ skills-lock.json
 # Agent worktrees — per-session scratch trees created by Claude Code's
 # Agent(isolation: "worktree"). Local-only; never commit.
 .claude/worktrees/
+.claude/scheduled_tasks.lock
 
 # Intentionally untracked: live in separate repos (Homebrew tap lives
 # at thrillmade/homebrew-tap, not in this repo).

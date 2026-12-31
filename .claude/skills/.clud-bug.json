@@ -6,7 +6,7 @@
     "scripts": "a package release",
     ".goreleaser.yaml": "a package release",
     "Makefile": "a change to the checks",
-    "internal/atomicio": "saved data",
-    "internal/decisions": "saved data"
+    "internal": "saved data",
+    ".pre-commit-config.yaml": "a change to the checks"
   }
 }

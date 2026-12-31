@@ -7,7 +7,7 @@
 **Alternatives considered:** Take the generated pages out in the same change, as in the other repositories: that means rewriting tests that the 2.0 build deletes, Wait for the 2.0 build: it is the largest change this repository has planned, and it needs the reviews, Keep the old file's review notes: they describe 1.x behavior that docs/design.md replaces, and git still has them
 
 **Implications:**
-- A second reviewer looks at the installer, the release files, the Makefile, and the 2 packages that write people's files
+- A second reviewer looks at the installer, the release files, the Makefile, .pre-commit-config.yaml, and everything under internal, where 10 packages write files in people's repositories
 - Every branch that was open before this needs a review record before it can land on dev
 
 ---
