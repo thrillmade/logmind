@@ -41,6 +41,7 @@ Wrote the reason to docs/decisions-branches/feat__x.md. Commit that file with th
 | no branch | `this isn't on a branch, so the reason has no file. Make a branch with git switch -c <name>, or finish the rebase, then run it again.` |
 | no git | `git can't tell which repository this is (<what git said>).` |
 | link out | `<path> leads out of this repository.` |
+| link into `.git` | `<path> leads into .git.` |
 | can't write | `<what the system said>.` |
 
 If a write is cut short, on a full disk for example, part of an entry is in the file, so this is no refusal. It exits 1 and prints this on stderr, and leaves the file as it is, because another `log` may have added after it:
@@ -55,7 +56,9 @@ Nothing a person gives it can pass for a heading. In the title, each `-a`, and e
 
 Prints the newest 10 entries, newest first: the heading, the file's path on the next line, the rest as it is in the file, and a blank line. An entry without a time comes last in its day. With equal times in 1 file, the lower entry is newer. Without git, it reads `docs/` in the current folder.
 
-A file in `docs/decisions-branches/` with text and no heading it can read is 1 undated entry: its first line that isn't blank is the heading, the rest is the body, and it comes after every dated entry, then by path. `docs/decisions.md` and `docs/decisions-archive.md` aren't read that way: 1.x put a few lines of explanation there. A bad heading is a line that starts with `## `, 4 digits, and then `-`, `/`, or `.`, and isn't a heading it can read. On stderr:
+In a file in `docs/decisions-branches/`, the text above the first entry, or all of it if there is no entry, is 1 undated entry: its first line that isn't blank is the heading, the rest is the body, and it comes after every dated entry, then by path. It is left out when every line that isn't blank is a title, which starts with `# `, or one 1.x wrote, which starts with `← back to [`, `<!-- logmind-`, or `- **YYYY-MM-DD** — `. `docs/decisions.md` and `docs/decisions-archive.md` aren't read that way: 1.x put a few lines of explanation there.
+
+It reads nothing through a link that leads out of the repository or into `.git`, for these 2 files, the folder, and each file in it. That is a file it can't read. A bad heading is a line that starts with `## `, 4 digits, and then `-`, `/`, or `.`, and isn't a heading it can read. On stderr:
 
 | When | It prints |
 |---|---|
@@ -131,7 +134,7 @@ For `show`, `search`, and `context` it ends `To read the reasons, run logmind ti
 
 - **Old setups never block.** After 1.2.0's `init` and `install-hook`, a commit, an amend, and a merge where both sides changed `docs/timeline.md` work. If the old names exit 1, all 3 fail.
 - **Moving over loses no entry.** In a project with `.logmind/config.yml` and `docs/decisions.md`, take the steps below in any order, with a 1.x `init` between them: every entry is still there. Without either file, the ones in `docs/decisions.md` and `docs/decisions-archive.md` are gone.
-- **Nothing is hidden.** On 31 December 2026, `--all` printed every line of the 1,808 dated entries and the 54 undated files on the `dev` of the 9 projects checked. Of 895 entries in 4 of them earlier, the 1.x code showed 562.
+- **Nothing is hidden.** On 31 December 2026, `--all` printed every line of the 1,808 dated and 55 undated entries on the `dev` of the 9 projects checked. Of 895 entries in 4 of them earlier, the 1.x code showed 562.
 - **A refusal writes nothing** (#334). After each one, `git status` is as before.
 - **The right file, or none** (#326). Without git, `log` exits 1. 1.x wrote to `docs/decisions.md`.
 - **It writes only in the repository** (#310, #316). With `docs` linked outside, the folder there stays empty.

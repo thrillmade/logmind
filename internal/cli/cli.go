@@ -2,12 +2,8 @@
 package cli
 
 import (
-	"errors"
 	"fmt"
 	"io"
-	"io/fs"
-	"os"
-	"path/filepath"
 	"slices"
 	"strings"
 
@@ -50,13 +46,17 @@ type arguments struct {
 
 // Run runs one logmind command from dir and returns its exit code.
 func Run(dir string, args []string, stdout, stderr io.Writer) int {
-	args = slices.DeleteFunc(slices.Clone(args), func(a string) bool { return a == "--quiet" })
-	if len(args) == 0 || len(args) == 1 && slices.Contains([]string{"help", "--help", "-h"}, args[0]) {
+	// --quiet is an old flag, ignored wherever a flag can stand.
+	for len(args) > 0 && args[0] == "--quiet" {
+		args = args[1:]
+	}
+	alone := len(args) > 0 && !slices.ContainsFunc(args[1:], func(a string) bool { return a != "--quiet" })
+	if len(args) == 0 || alone && slices.Contains([]string{"help", "--help", "-h"}, args[0]) {
 		fmt.Fprint(stdout, help)
 		return 0
 	}
 	name, rest := args[0], args[1:]
-	if name == "--version" && len(rest) == 0 {
+	if name == "--version" && alone {
 		fmt.Fprintln(stdout, "logmind", version.Version)
 		return 0
 	}
@@ -66,7 +66,7 @@ func Run(dir string, args []string, stdout, stderr io.Writer) int {
 	if flags[name] == "" {
 		return unknown(stderr, name)
 	}
-	a, bad := parse(rest, strings.Fields(flags[name]+" -h"))
+	a, bad := parse(rest, strings.Fields(flags[name]+" --quiet -h"))
 	if flag, _, _ := strings.Cut(bad, "="); name == "timeline" && (flag == "--write" || flag == "--check") {
 		return gone(stderr, "timeline "+flag)
 	}
@@ -141,31 +141,4 @@ func gone(stderr io.Writer, name string) int {
 	}
 	fmt.Fprintf(stderr, "logmind: %s was removed in 2.0. Nothing was done, and nothing is blocked. %s\n", name, next)
 	return 0
-}
-
-// inside follows the links on the way to root/name and returns the file they
-// lead to, which may not exist yet. It fails if that is outside root.
-func inside(root, name string) (string, error) {
-	root, err := filepath.EvalSymlinks(root)
-	if err != nil {
-		return "", err
-	}
-	path := root
-	for _, part := range strings.Split(name, "/") {
-		path = filepath.Join(path, part)
-		info, err := os.Lstat(path)
-		if errors.Is(err, fs.ErrNotExist) || err == nil && info.Mode()&fs.ModeSymlink == 0 {
-			continue
-		}
-		if err != nil {
-			return "", err
-		}
-		if path, err = filepath.EvalSymlinks(path); err != nil {
-			return "", err
-		}
-		if path != root && !strings.HasPrefix(path, root+string(filepath.Separator)) {
-			return "", fmt.Errorf("%s leads out of this repository", name)
-		}
-	}
-	return path, nil
 }

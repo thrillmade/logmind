@@ -97,6 +97,7 @@ func snapshot(t *testing.T, dir string) string {
 	var b strings.Builder
 	if _, err := os.Stat(filepath.Join(dir, ".git")); err == nil {
 		b.WriteString(git(t, dir, "status", "--porcelain", "--ignored", "--untracked-files=all"))
+		b.WriteString(read(t, dir, ".git/config"))
 	}
 	filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
@@ -143,6 +144,20 @@ func TestLogWritesTheEntryInTheForm(t *testing.T) {
 	}
 	if status := git(t, dir, "status", "--porcelain", "--untracked-files=all"); status != "?? docs/decisions-branches/main.md\n" {
 		t.Fatalf("log changed more than 1 file, or committed: %q", status)
+	}
+}
+
+func TestQuietIsOnlyAFlagWhereAFlagCanStand(t *testing.T) {
+	dir := newRepo(t)
+	code, _, errs := run(dir, "--quiet", "log", "--quiet", "t", "-r", "--quiet", "-a", "--quiet", "--quiet")
+	got := read(t, dir, "docs/decisions-branches/main.md")
+	if code != 0 || !strings.Contains(got, " - t\n\n**Reasoning:** --quiet\n\n**Alternatives considered:** --quiet\n") {
+		t.Fatalf("%d %q %q", code, errs, got)
+	}
+	for _, args := range [][]string{{"--version", "--quiet"}, {"--quiet", "--version"}, {"help", "--quiet"}, {"--quiet"}, {"timeline", "--quiet"}} {
+		if code, _, errs := run(dir, args...); code != 0 || errs != "" {
+			t.Errorf("%q: %d %q", args, code, errs)
+		}
 	}
 }
 
@@ -240,6 +255,13 @@ func TestARefusalWritesNothing(t *testing.T) {
 			write(t, out, "f", "theirs\n")
 			link(t, filepath.Join(out, "f"), dir, "docs/decisions-branches/main.md")
 		}, logIt, "docs/decisions-branches/main.md leads out of this repository."},
+		"file linked into .git": {func(t *testing.T, dir string) {
+			link(t, "../../.git/config", dir, "docs/decisions-branches/main.md")
+		}, logIt, "docs/decisions-branches/main.md leads into .git."},
+		"folder linked into .git": {func(t *testing.T, dir string) { link(t, "../.git", dir, "docs/decisions-branches") },
+			logIt, "docs/decisions-branches/main.md leads into .git."},
+		"AGENTS.md linked into .git": {func(t *testing.T, dir string) { link(t, ".git/config", dir, "AGENTS.md") },
+			initIt, "AGENTS.md leads into .git."},
 		"link to nothing": {func(t *testing.T, dir string) {
 			link(t, filepath.Join(t.TempDir(), "new"), dir, "docs/decisions-branches/main.md")
 		}, logIt, "no such file or directory."},
@@ -354,13 +376,57 @@ func TestLinksStayInside(t *testing.T) {
 	}
 }
 
+func TestTimelineReadsOnlyInTheRepository(t *testing.T) {
+	outside := t.TempDir()
+	write(t, outside, "secret.md", "## 2026-01-09 10:00 - private\n")
+	write(t, outside, "folder/a.md", "## 2026-01-09 10:00 - private\n")
+	const kept = "## 2026-01-01 10:00 - kept\n"
+	for name, c := range map[string]struct {
+		link, to string
+		says     []string
+	}{
+		"a branch file": {"docs/decisions-branches/a.md", filepath.Join(outside, "secret.md"), []string{"docs/decisions-branches/a.md leads out of this repository."}},
+		"an old file":   {"docs/decisions.md", filepath.Join(outside, "secret.md"), []string{"docs/decisions.md leads out of this repository."}},
+		"the archive":   {"docs/decisions-archive.md", filepath.Join(outside, "secret.md"), []string{"docs/decisions-archive.md leads out of this repository."}},
+		"the folder":    {"docs/decisions-branches", filepath.Join(outside, "folder"), []string{"docs/decisions-branches leads out of this repository."}},
+		"into .git":     {"docs/decisions-branches/a.md", "../../.git/config", []string{"docs/decisions-branches/a.md leads into .git."}},
+		"inside":        {"docs/decisions-branches/a.md", "../../notes.md", nil},
+	} {
+		dir := newRepo(t)
+		write(t, dir, "notes.md", "## 2026-01-02 10:00 - through a link\n")
+		if c.link == "docs/decisions.md" {
+			write(t, dir, "docs/decisions-archive.md", kept)
+		} else {
+			write(t, dir, "docs/decisions.md", kept)
+		}
+		os.MkdirAll(filepath.Dir(filepath.Join(dir, c.link)), 0o755)
+		if err := os.Symlink(c.to, filepath.Join(dir, c.link)); err != nil {
+			t.Fatal(err)
+		}
+		code, out, errs := run(dir, "timeline")
+		wantCode, wantErrs := 0, ""
+		for _, says := range c.says {
+			wantCode, wantErrs = 1, wantErrs+"logmind: "+says+"\n"
+		}
+		if code != wantCode || errs != wantErrs || !strings.Contains(out, "- kept\n") || strings.Contains(out, "private") || strings.Contains(out, "[core]") {
+			t.Errorf("%s: %d %q %q", name, code, out, errs)
+		}
+		if c.says == nil && !strings.Contains(out, "- through a link\n") {
+			t.Errorf("%s: %q", name, out)
+		}
+	}
+}
+
 func TestTimeline(t *testing.T) {
 	dir := newRepo(t)
 	code, out, errs := run(dir, "timeline")
 	if code != 0 || out != "" || errs != "No reasons here yet. Write one with: logmind log \"<what was decided>\" -r \"<why>\"\n" {
 		t.Fatalf("none yet: %d %q %q", code, out, errs)
 	}
-	write(t, dir, "docs/decisions-branches/a.md", "# a\n\n## 2026-01-02 10:00 - upper\n\nbody\n\n---\n\n## 2026-01-02 10:00 - lower\r\nmore\r\n## 2026-01-02 - no time\n## Pins\n## 2026-13-01 - no such month\n## 2026/01/05 - slashes\n## 2026.01.05 dots\n## 2026 plans\n")
+	// Above the first entry of a.md is only a title and what 1.x wrote, so it isn't shown.
+	write(t, dir, "docs/decisions-branches/a.md", "# feat/a\n\n← back to [timeline](../timeline.md)\n<!-- logmind-entry-start: k -->\n- **2026-01-02** — summary\n<!-- logmind-entry-end -->\n\n## 2026-01-02 10:00 - upper\n\nbody\n\n---\n\nafter the rule\n\n## 2026-01-02 10:00 - lower\r\nmore\r\n## 2026-01-02 - no time\n## Pins\n## 2026-13-01 - no such month\n## 2026/01/05 - slashes\n## 2026.01.05 dots\n## 2026 plans\n")
+	write(t, dir, "docs/decisions-branches/c.md", "← back to [timeline](../timeline.md)\n\nWhat I found.\n\n## 2025-06-01 09:00 - logged below the notes\n")
+	write(t, dir, "docs/decisions-branches/only-1x.md", "← back to [timeline](../timeline.md)\r\n\r\n<!-- logmind-entry-end -->\r\n")
 	write(t, dir, "docs/decisions.md", "\ufeff## 2026-01-03 - newest day\n")
 	write(t, dir, "docs/decisions-archive.md", "## 2025-12-31 23:59 - oldest\n")
 	write(t, dir, "docs/decisions-branches/notes.md", "\ufeff\n \n# Free notes\n\nabout things\n\n")
@@ -369,20 +435,22 @@ func TestTimeline(t *testing.T) {
 	code, out, errs = run(dir, "timeline", "--all")
 	want := "## 2026-01-03 - newest day\ndocs/decisions.md\n\n" +
 		"## 2026-01-02 10:00 - lower\ndocs/decisions-branches/a.md\nmore\n\n" +
-		"## 2026-01-02 10:00 - upper\ndocs/decisions-branches/a.md\n\nbody\n\n---\n\n" +
+		"## 2026-01-02 10:00 - upper\ndocs/decisions-branches/a.md\n\nbody\n\n---\n\nafter the rule\n\n" +
 		"## 2026-01-02 - no time\ndocs/decisions-branches/a.md\n## Pins\n## 2026-13-01 - no such month\n## 2026/01/05 - slashes\n## 2026.01.05 dots\n## 2026 plans\n\n" +
 		"## 2025-12-31 23:59 - oldest\ndocs/decisions-archive.md\n\n" +
+		"## 2025-06-01 09:00 - logged below the notes\ndocs/decisions-branches/c.md\n\n" +
 		"1 line\ndocs/decisions-branches/b.md\n\n" +
+		"← back to [timeline](../timeline.md)\ndocs/decisions-branches/c.md\n\nWhat I found.\n\n" +
 		"# Free notes\ndocs/decisions-branches/notes.md\n\nabout things\n\n"
 	wantErrs := ""
-	for _, line := range []int{13, 14, 15} {
+	for _, line := range []int{20, 21, 22} {
 		wantErrs += fmt.Sprintf("logmind: docs/decisions-branches/a.md:%d looks like an entry, but its heading can't be read. Make it: ## YYYY-MM-DD HH:MM - <title>\n", line)
 	}
 	if code != 0 || out != want || errs != wantErrs {
 		t.Fatalf("code %d\nstdout %q\nstderr %q", code, out, errs)
 	}
 	code, out, errs = run(dir, "timeline", "-n", "1", "--full")
-	if code != 0 || out != "## 2026-01-03 - newest day\ndocs/decisions.md\n\n" || !strings.HasSuffix(errs, "1 of 7. For the rest: logmind timeline --all\n") {
+	if code != 0 || out != "## 2026-01-03 - newest day\ndocs/decisions.md\n\n" || !strings.HasSuffix(errs, "1 of 9. For the rest: logmind timeline --all\n") {
 		t.Fatalf("-n 1: %d %q %q", code, out, errs)
 	}
 
@@ -406,7 +474,15 @@ func TestTimelineWithoutGitReadsDocsHere(t *testing.T) {
 	dir := t.TempDir()
 	t.Setenv("GIT_CEILING_DIRECTORIES", filepath.Dir(dir))
 	write(t, dir, "docs/decisions.md", "## 2026-01-03 - here\n")
-	if code, out, errs := run(dir, "timeline"); code != 0 || !strings.Contains(out, "- here\n") || errs != "" {
+	write(t, dir, "notes.md", "## 2026-01-04 - linked\n")
+	os.MkdirAll(filepath.Join(dir, "docs/decisions-branches"), 0o755)
+	os.Symlink(filepath.Join(dir, "notes.md"), filepath.Join(dir, "docs/decisions-branches/a.md")) // a full path
+	wd, _ := os.Getwd()
+	relative, err := filepath.Rel(wd, dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if code, out, errs := run(relative, "timeline"); code != 0 || !strings.Contains(out, "- here\n") || !strings.Contains(out, "- linked\n") || errs != "" {
 		t.Fatalf("%d %q %q", code, out, errs)
 	}
 }
@@ -431,6 +507,7 @@ func TestAllPrintsEveryEntry(t *testing.T) {
 	files, _ := filepath.Glob(root + "/docs/decisions-branches/*.md")
 	files = append(files, root+"/docs/decisions.md", root+"/docs/decisions-archive.md")
 	heading := regexp.MustCompile(`(?m)^## \d{4}-\d{2}-\d{2}( \d{2}:\d{2})? - .*$`)
+	noReason := regexp.MustCompile(`^(← back to \[|<!-- logmind-|- \*\*\d{4}-\d{2}-\d{2}\*\* — |# )`)
 	var want []string // every entry as it has to be printed, whole
 	add := func(head, name, body string) {
 		text := strings.TrimRight(head, "\r") + "\n" + name + "\n" + strings.TrimRight(body, "\r\n")
@@ -451,8 +528,16 @@ func TestAllPrintsEveryEntry(t *testing.T) {
 			}
 			add(text[at[0]:at[1]], name, strings.TrimPrefix(text[at[1]:end], "\n"))
 		}
-		if len(found) == 0 && strings.HasPrefix(name, "docs/decisions-branches/") && strings.TrimSpace(text) != "" {
-			head, body, _ := strings.Cut(strings.TrimLeft(text, " \t\r\n"), "\n")
+		above := text
+		if len(found) > 0 {
+			above = text[:found[0][0]]
+		}
+		notes := false
+		for _, line := range strings.Split(above, "\n") {
+			notes = notes || strings.TrimSpace(line) != "" && !noReason.MatchString(line)
+		}
+		if notes && strings.HasPrefix(name, "docs/decisions-branches/") {
+			head, body, _ := strings.Cut(strings.TrimLeft(above, " \t\r\n"), "\n")
 			add(head, name, body)
 		}
 	}

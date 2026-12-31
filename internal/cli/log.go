@@ -30,7 +30,7 @@ func runLog(dir string, a arguments, stdout, stderr io.Writer) int {
 		return refuse(stderr, "this isn't on a branch, so the reason has no file. Make a branch with git switch -c <name>, or finish the rebase, then run it again.")
 	}
 	name := "docs/decisions-branches/" + strings.ReplaceAll(branch, "/", "__") + ".md"
-	path, err := inside(root, name)
+	path, err := decisions.Inside(root, name)
 	if err != nil {
 		return refuse(stderr, err.Error()+".")
 	}

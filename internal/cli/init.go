@@ -63,7 +63,7 @@ func runInit(dir string, stdout, stderr io.Writer) int {
 
 // putBlock changes no byte of AGENTS.md outside the markers.
 func putBlock(root string) (said string, err error) {
-	path, err := inside(root, "AGENTS.md")
+	path, err := decisions.Inside(root, "AGENTS.md")
 	if err != nil {
 		return "", err
 	}
