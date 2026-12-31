@@ -10,5 +10,5 @@ repository as a fresh one and re-runs the whole scaffold, overwriting
 `.logmind/config.yml` and the settings in it. It is not written to, and it
 holds no decisions of its own.
 
-Read [timeline.md](timeline.md) for the chronological overview, or
+Run `logmind timeline --all` to read them all, newest first, or open
 `docs/decisions-branches/` for the record itself.

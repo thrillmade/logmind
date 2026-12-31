@@ -3,10 +3,8 @@
 logmind ships as a single self-contained binary. Pick the install method
 that matches your platform and preferences.
 
-> **Heads up:** v1.2.0 is the latest tagged release (Go binary). Building
-> from source reports `2.0.0` — that's the next version, which isn't released
-> yet. v0.6.x Python users — see
-> the [Deprecated: Python install](#deprecated-python-install) section.
+> **Still on the v0.6.x Python package?** See
+> [Deprecated: Python install](#deprecated-python-install).
 
 ## Homebrew (recommended on macOS)
 
@@ -17,8 +15,8 @@ brew install thrillmade/tap/logmind
 This installs the latest signed + notarized release from
 [`thrillmade/homebrew-tap`](https://github.com/thrillmade/homebrew-tap),
 keyed to your CPU architecture (Apple Silicon, Intel). Brew handles
-`$PATH` setup for you. The tap ships a macOS-only cask — on Linux, use the
-[curl one-liner](#curl-one-liner) below.
+`$PATH` setup for you. On Linux, use the [curl one-liner](#curl-one-liner)
+below.
 
 The fully-qualified name (`thrillmade/tap/logmind`) auto-trusts the cask
 under Homebrew 6.0.0's [tap trust](https://docs.brew.sh/Tap-Trust) rules,
@@ -93,8 +91,7 @@ If you have Go 1.22 or newer:
 go install github.com/thrillmade/logmind/v2/cmd/logmind@latest
 ```
 
-Builds the latest 2.x release into `$(go env GOPATH)/bin/logmind`, once 2.0 is
-released.
+Builds the latest 2.x release into `$(go env GOPATH)/bin/logmind`.
 
 1.x has no `/v2` in its path:
 
