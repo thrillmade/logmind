@@ -4,8 +4,8 @@ logmind ships as a single self-contained binary. Pick the install method
 that matches your platform and preferences.
 
 > **Heads up:** v1.2.0 is the latest tagged release (Go binary). Building
-> from `main`/source reports `2.0.0-dev` — that's the in-progress next
-> version, not something you can install yet. v0.6.x Python users — see
+> from source reports `2.0.0` — that's the next version, which isn't released
+> yet. v0.6.x Python users — see
 > the [Deprecated: Python install](#deprecated-python-install) section.
 
 ## Homebrew (recommended on macOS)
@@ -69,29 +69,8 @@ too many shells, too easy to clobber the wrong thing.
 
 ## GitHub Actions
 
-For CI use the [`thrillmade/setup-logmind`](https://github.com/thrillmade/setup-logmind)
-action instead of curl-install:
-
-```yaml
-- uses: thrillmade/setup-logmind@v1
-  with:
-    token: ${{ github.token }}
-- run: logmind check-links
-```
-
-The `token: ${{ github.token }}` line matters: composite actions can't
-default an input to `github.token`, so without it setup-logmind's
-release-lookup call is anonymous — shared GitHub-hosted-runner IP
-ranges routinely exhaust the unauthenticated `api.github.com` rate
-limit and 403 before logmind installs. Pass it explicitly.
-
-`logmind init` (v1.1.0+) installs a `.github/dependabot.yml` block that
-groups `thrillmade/*` action bumps, so Dependabot opens one PR per
-logmind release. You pin once and the ecosystem keeps you current.
-
-If `curl logmind.dev/install.sh | bash` ever slips into a workflow
-file, the installer detects `GITHUB_ACTIONS=true` and prints a one-line
-nudge at the end of the run pointing at `setup-logmind`.
+logmind has nothing to run in CI. A workflow that still calls an old command
+does nothing and passes.
 
 ## Manual download
 
@@ -111,12 +90,13 @@ shasum -a 256 logmind_VERSION_OS_ARCH.tar.gz
 If you have Go 1.22 or newer:
 
 ```bash
-go install github.com/thrillmade/logmind/cmd/logmind@latest
+go install github.com/thrillmade/logmind/v2/cmd/logmind@latest
 ```
 
-Builds the latest tagged release into `$(go env GOPATH)/bin/logmind`.
+Builds the latest 2.x release into `$(go env GOPATH)/bin/logmind`, once 2.0 is
+released.
 
-For a specific tag:
+1.x has no `/v2` in its path:
 
 ```bash
 go install github.com/thrillmade/logmind/cmd/logmind@v1.2.0
@@ -158,13 +138,10 @@ target Linux.
 
 ```bash
 logmind --version
-# logmind 1.2.0 (spec 0.1.1)
+# logmind 2.0.0
 ```
 
-This line is the protocol contract (SPEC §7.3) — downstream tooling
-(clud-bug, tokenomics, agent-skills) reads it to detect protocol skew. If
-it doesn't appear or the format differs, your install is broken or
-running an older version.
+1.x versions add the spec version, as in `logmind 1.2.0 (spec 0.1.1)`.
 
 ## Deprecated: Python install
 

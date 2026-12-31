@@ -1,0 +1,23 @@
+#!/bin/sh
+# logmind commit-msg hook
+# logmind-hook-version: 1.2.0
+# Installed by `logmind init` (v0.6.16+). When the commit subject
+# contains `[skip-logmind]`, surface that as a single-line confirm
+# in stderr so the author notices when an agent accidentally added
+# the marker (the marker disables auto-title regen + decision-log
+# generation for that commit; silent application is a footgun).
+#
+# Read-only: the hook never modifies the commit message file. It
+# echoes a one-line notice to stderr and exits 0 so the commit
+# proceeds.
+
+MSG_FILE="$1"
+if [ -z "$MSG_FILE" ] || [ ! -f "$MSG_FILE" ]; then
+    exit 0
+fi
+
+if grep -q '\[skip-logmind\]' "$MSG_FILE"; then
+    echo 'logmind: [skip-logmind] detected — decision-log + auto-title regen suppressed for this commit.' >&2
+fi
+
+exit 0

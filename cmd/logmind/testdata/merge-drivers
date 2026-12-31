@@ -1,0 +1,4 @@
+merge.logmind-timeline.driver logmind timeline --write %A
+merge.logmind-timeline.name Regenerate logmind timeline
+merge.logmind-file-structure.driver logmind file-structure --write %A
+merge.logmind-file-structure.name Regenerate logmind file structure

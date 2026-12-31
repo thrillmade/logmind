@@ -37,8 +37,8 @@ originate from a thrillmade-owned workflow.
 
 **Roadmap:**
 
-- **Catalog fan-out** — skill-catalog PRs to `thrillmade/agent-skills` via
-  `logmind skill push` (G7.n in the master plan).
+- **Catalog fan-out** — skill-catalog PRs to `thrillmade/agent-skills`
+  (G7.n in the master plan).
 - **Chore loop** — org-wide maintenance PRs across consumer repos,
   replacing today's per-repo `*-self-update.yml` crons with one watcher
   under this identity.
