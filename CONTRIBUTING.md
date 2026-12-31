@@ -102,7 +102,9 @@ logmind releases are tag-driven. To cut `vX.Y.Z`:
    ```
 4. The `release.yml` workflow runs GoReleaser to cross-compile binaries,
    sign + notarize the macOS build, create the GitHub Release with the
-   artefacts, and bump the Homebrew tap (`thrillmade/homebrew-tap`).
+   artefacts, and open a pull request in `thrillmade/homebrew-tap`.
+5. Merge that pull request. Until then, Homebrew still installs the old
+   version.
 
 ## Reporting issues / proposing features
 

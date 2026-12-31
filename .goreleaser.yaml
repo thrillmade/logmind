@@ -7,9 +7,8 @@
 #   - SHA256SUMS file alongside binaries (verified by installer/install.sh
 #     and downstream Homebrew formula).
 #   - GitHub Release with all of the above attached.
-#   - Auto-bumped Homebrew formula at thrillmade/homebrew-tap (Formula/
-#     logmind.rb) — GoReleaser opens the bump PR itself when GITHUB_TOKEN
-#     has write access to the tap repo (we pass HOMEBREW_TAP_PAT via env).
+#   - A pull request in thrillmade/homebrew-tap that updates
+#     Casks/logmind.rb. Merging it is what puts the release on Homebrew.
 #
 # Notarization is handled in two steps that happen INSIDE the build hook
 # chain (see hooks.post + the after-archive script under
@@ -160,11 +159,9 @@ release:
 
     Verify checksums against `SHA256SUMS` before running unknown binaries.
 
-# Homebrew cask auto-bump. GoReleaser opens a PR on thrillmade/homebrew-tap
-# bumping Casks/logmind.rb with the new tag's URL + SHA256. The repo
-# secret HOMEBREW_TAP_PAT (fine-grained PAT with Contents+Pull-requests
-# write on thrillmade/homebrew-tap) is read from env in release.yml and
-# surfaced here via the `repository.token` field.
+# The Homebrew cask. GoReleaser opens a pull request in
+# thrillmade/homebrew-tap that updates Casks/logmind.rb with the new
+# version's URL and SHA256.
 #
 # Why `homebrew_casks:` and not the older `brews:` block:
 # `brews:` was deprecated in GoReleaser v2.10 and fully removed in v2.16
@@ -184,20 +181,26 @@ homebrew_casks:
     # `skdd-steward[bot]` App (app_id 3951953, renamed from
     # thrillmade-orchestrator), minted at workflow time by
     # actions/create-github-app-token@v2 in release.yml.
-    # The App is added as a bypass actor on the tap's ruleset 17128312,
-    # so direct push to thrillmade/homebrew-tap/main goes through cleanly
-    # with full audit trail under the App identity. No pull_request flow
-    # needed. See docs/orchestrator-app.md for App spec + rotation.
+    # The cask goes in by pull request: the tap's main requires the `ci`
+    # check, and the App can't get past that rule, so a push there fails
+    # after the release is already out. Merging it is the last step of a
+    # release (CONTRIBUTING.md). See docs/orchestrator-app.md for the App.
     repository:
       owner: thrillmade
       name: homebrew-tap
-      branch: main
+      branch: "logmind-{{ .Version }}"
       token: "{{ .Env.HOMEBREW_TAP_PAT }}"
+      pull_request:
+        enabled: true
+        base:
+          owner: thrillmade
+          name: homebrew-tap
+          branch: main
     directory: Casks
     homepage: "https://logmind.dev"
     description: "Keeps the reasons behind a project's changes"
     license: "MIT"
-    # commit_author identity matches the bypass actor on the tap ruleset.
+    # commit_author is the App that makes the commit.
     # The numeric prefix `3951953+` is GitHub's canonical noreply-email
     # format for App bots (the App ID followed by the slug); using this
     # exact format ties each cask-bump commit to the App identity in
