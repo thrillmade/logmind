@@ -24,7 +24,6 @@ help:
 	@echo ""
 	@echo "  make build           Build $(BIN) from $(CMD_PKG)"
 	@echo "  make test            Run all Go tests"
-	@echo "  make snapshot        Regenerate testdata/*.golden from current Go output"
 	@echo "  make tidy            Run go mod tidy"
 	@echo "  make clean           Remove $(BIN_DIR)/"
 
@@ -38,27 +37,6 @@ $(BIN_DIR):
 .PHONY: test
 test:
 	$(GO) test $(GO_TEST_FLAGS) $(PKG)
-
-# `make snapshot` rewrites every testdata/*.golden file from the current
-# Go output. Use during development after intentionally changing a
-# command's stdout shape; commit the regenerated goldens alongside the
-# change so CI's `make test` stays green.
-#
-# Implementation note: `-update` is a custom flag registered by the
-# snapshot tests. Passing it to packages that DON'T register the flag
-# would fail the test binary with "flag provided but not defined: -update"
-# (Go exits 2 on unrecognised flags). So we explicitly enumerate the
-# packages that ship golden files. When a future wave adds testdata/
-# under a new package, add its import path to SNAPSHOT_PKGS below.
-#
-# B2 appended hooks and gitattr — both ship goldens for hook bodies
-# and the .gitattributes managed-block respectively. linkcheck DOES
-# NOT need a golden (its testdata is constructed inline from
-# tempdir fixtures), so it stays off this list.
-SNAPSHOT_PKGS := ./internal/cli/... ./internal/hooks/... ./internal/gitattr/... ./internal/timeline/... ./internal/tree/...
-.PHONY: snapshot
-snapshot:
-	$(GO) test $(SNAPSHOT_PKGS) -update
 
 .PHONY: tidy
 tidy:

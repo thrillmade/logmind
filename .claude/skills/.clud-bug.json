@@ -2,11 +2,18 @@
   "lands": "dev",
   "since": "6fe36cde3eabe21ad40c3cbdb591e7050f4074c9",
   "risky": {
+    "cmd": "a change to the checks, to what gets installed, or to code that writes files",
+    "internal": "a change to code that writes a user's decision files or AGENTS.md, or to the checks on it",
     "installer": "a change to what gets installed",
+    "site/next.config.ts": "a change to what gets installed: it decides what logmind.dev/install.sh serves",
+    "site/public": "a change to what gets installed: it decides what logmind.dev/install.sh serves",
+    ".logmind": "saved data: without it a 1.x init erases decisions.md",
+    "go.mod": "a change to what gets installed",
     "scripts": "a package release",
     ".goreleaser.yaml": "a package release",
+    ".github/workflows": "a package release, or a change to the checks",
     "Makefile": "a change to the checks",
-    "internal": "saved data",
-    ".pre-commit-config.yaml": "a change to the checks"
+    ".pre-commit-config.yaml": "a change to the checks",
+    ".claude": "a change to the checks"
   }
 }

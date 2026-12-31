@@ -25,10 +25,10 @@ labels: bug
 - OS:
 - Git version: `git --version`
 - Branch you were on when it happened (default vs feature branch matters
-  for branch-aware logging bugs):
+  for bugs in which file an entry goes to):
 
 ## Logs / output
 
 ```
-Paste relevant output here (use `logmind log --no-commit` to isolate from git).
+Paste the command and what it printed.
 ```
