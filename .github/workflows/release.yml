@@ -3,8 +3,8 @@ name: release
 # Wave B7 (distribution) — GoReleaser-driven release pipeline.
 #
 # Fires on tag push (`v[1-9]*`). Builds cross-platform binaries, signs +
-# notarizes the macOS ones, publishes a GitHub Release, and (post
-# HOMEBREW_TAP_PAT provisioning) auto-bumps the Homebrew tap formula.
+# notarizes the macOS ones, publishes a GitHub Release, and opens a pull
+# request in thrillmade/homebrew-tap that updates the Homebrew cask.
 #
 # Runs on macos-latest because the codesign + notarytool steps require
 # native macOS toolchain (codesign / xcrun ship with Xcode CLI tools,
@@ -174,12 +174,10 @@ jobs:
         uses: goreleaser/goreleaser-action@v7
         with:
           version: latest
-          # GoReleaser pushes the cask-bump commit directly to
-          # thrillmade/homebrew-tap/main using the orchestrator App's
-          # installation token (HOMEBREW_TAP_PAT below). The App is added
-          # to the tap's ruleset 17128312 as a bypass actor, so the
-          # otherwise-PR-required main branch admits direct pushes from
-          # the App identity. See docs/orchestrator-app.md.
+          # GoReleaser pushes the new cask to a branch of
+          # thrillmade/homebrew-tap and opens a pull request there, with
+          # the orchestrator App's installation token (HOMEBREW_TAP_PAT
+          # below). See .goreleaser.yaml and docs/orchestrator-app.md.
           args: release --clean
         env:
           # Pin the release version to the workflow's ref. GoReleaser

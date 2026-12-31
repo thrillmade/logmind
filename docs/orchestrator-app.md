@@ -22,10 +22,8 @@ originate from a thrillmade-owned workflow.
 
 **Duties today:**
 
-- **Release cask bumps.** Since v1.0, bumps the Homebrew cask formula on
-  `thrillmade/homebrew-tap` after every `logmind` release (replacing the
-  personal `HOMEBREW_TAP_PAT` that was a key-person single point of
-  failure).
+- **Release cask updates.** After every `logmind` release, opens a pull
+  request in `thrillmade/homebrew-tap` with the new Homebrew cask.
 - **Weekly skill census.** Powers `thrillmade/agent-skills`'
   `.github/workflows/skill-census.yml`, which mints a per-run installation
   token to read skill manifests across every repo in the org and file
@@ -91,8 +89,8 @@ Repository-level only. No user permissions. No organization permissions.
 
 | Permission | Access | Why |
 |---|---|---|
-| Contents | Read and write | Direct push of `Casks/logmind.rb` bumps to `thrillmade/homebrew-tap/main`; future skill-catalog file writes. |
-| Pull requests | Read and write | v1.x expansion (G7.n) opens skill-catalog PRs on `thrillmade/agent-skills`; reserved now to avoid a re-registration when that lands. |
+| Contents | Read and write | Pushes a branch with the new `Casks/logmind.rb` to `thrillmade/homebrew-tap`; future skill-catalog file writes. |
+| Pull requests | Read and write | Opens the pull request for that branch; reserved for skill-catalog pull requests. |
 | Issues | Read and write | Census verdict filing (`gap:` / `placement:` / `promotion-candidate:` / `demotion-candidate:` / `revise:` issues, plus the weekly digest) opened by the skill census under the steward identity. **Pending installation approval at the time of writing** — requested on the App's permissions page but not yet accepted by an org owner. |
 | Metadata | Read | Mandatory baseline for every App; grants read on repo name, default branch, topics. |
 
@@ -119,51 +117,14 @@ install would have silently blinded the census to any repo left off the
 list, and the planned catalog fan-out and chore loop need the same
 coverage.
 
-Why the wider blast radius is acceptable:
-
-- **Branch rulesets do NOT force PRs on every repo — 13 of 20 accept a
-  direct push from the App.** Bypass is evaluated per ruleset, and rulesets
-  *aggregate*: a push must satisfy every ruleset matching the ref. The
-  steward is a bypass actor on both **organization-level** rulesets
-  (`18502737 org-baseline`, `16898453 org-default-protection`), which apply
-  everywhere. A repo is protected from the App only if it *additionally*
-  carries its own ruleset requiring pull requests without naming the steward.
-  Six do: `.github`, `agent-skills`, `clud-bug`, `clud-bug-app`,
-  `homebrew-logmind`, `setup-logmind`. A seventh, `arlyn-working`, is
-  protected by **classic branch protection** instead of a ruleset
-  (`enforce_admins: true`), and the steward holds no Administration
-  permission to override it. The other thirteen — including `logmind`,
-  `protocol`, `skdd`, `reporulez` and `homebrew-tap` — accept a direct push.
-
-  **`tremendous-machine` looks blocked and is not.** Its ruleset `4741217`
-  exists, is `active`, requires pull requests and names no bypass actor — but
-  its `conditions.ref_name.include` is `[]`, so it matches no ref at all. That
-  is why the enumerate-the-rulesets method got this wrong twice. **Ask the
-  forge which rules actually apply** instead:
-
-  ```sh
-  gh api repos/thrillmade/<repo>/rules/branches/main --jq '[.[].ruleset_id]|unique'
-  ```
-
-  `tremendous-machine` → `[16898453, 18502737]`, identical to `logmind`, the
-  canonical accepting case. Control: `agent-skills` → `[16434011, 16898453,
-  18502737]`, its own ruleset present.
-- **All-repos is what the census reads today, and what the catalog
-  fan-out / chore loop will require** — see "Purpose" above.
-
-**Residual risk, stated plainly:** a compromised App private key can mint
-an installation token scoped to every repository in the org, for that
-token's 1-hour lifetime. **Thirteen of the org's twenty repos are exposed to
-a direct, unreviewed push under compromise** — not one. The org-level
-bypass, not `homebrew-tap`'s own entry, is what grants it; only the seven repos carrying either their own
-PR-requiring ruleset or classic branch protection stop a direct push — and
-stopping a direct push is NOT the same as requiring review; see below.
-
-Real exposure: an attacker could open pull requests, comment, file issues and
-read contents across the org — **and merge**, because the steward bypasses the
-ruleset that requires review, not merely the one that restricts pushes. The
-limit is the token's one-hour lifetime and the App's permission set, not
-installation scope and not human review.
+**What a stolen key could do:** mint a token for every repository in the org
+that lasts 1 hour, and use every permission above with it. That covers
+branches, tags, releases, pull requests, and issues. Only a repository's
+rulesets hold it back. The "CI must pass" ruleset keeps anything without a
+green `ci` check off `main` and `dev`. The review rule, in
+`16898453 org-default-protection`, doesn't stop the App, which was let past it
+to push straight to `main`. Nothing in a logmind release needs that now. At the
+first doubt, [rotate the key](#rotation-procedure).
 
 Expansion or contraction of the installed-repo list happens via the App's
 Installation settings page on the org — never re-register the App.
@@ -210,117 +171,24 @@ cat ~/Downloads/skdd-steward.YYYY-MM-DD.private-key.pem \
 
 The legacy `HOMEBREW_TAP_PAT` org secret is retired after G1.f passes.
 
-## Ruleset bypass on `thrillmade/homebrew-tap`
+## Why the cask goes in by pull request
 
-Ruleset 17128312 on `main` enforces deletion + non_fast_forward +
-required_linear_history + pull_request (0 reviews, squash only). The
-steward App is added as a bypass actor so its direct pushes are exempt;
-human pushes still go through PR review. The bypass IS the audit trail —
-every direct push appears in the org audit log under the App identity.
-**`homebrew-tap` IS the only repo whose own ruleset names the steward as a
-bypass actor** — that part was right, and an earlier revision of this section
-wrongly called it false. What it omitted is that the steward ALSO bypasses via
-two *organization-level* rulesets that apply to every repo, so a repo's own
-ruleset is not the only thing granting exemption:
+The tap's `main` requires the `ci` check, under the org's "CI must pass"
+ruleset. Only an organization admin gets past that one, so the App can't push
+there. A release's last step would fail after the release itself is out.
+
+The App is still named as a bypass actor on the tap's own ruleset (17128312),
+from when it pushed straight to `main`. Nothing needs that now.
+
+To see which rules apply to a branch, ask GitHub for them. Listing a
+repository's rulesets isn't enough, because one can be active and match no
+branch:
 
 ```sh
-gh api repos/thrillmade/<repo>/rulesets --jq '.[] | "\(.id) \(.name)"'
+gh api repos/thrillmade/<repo>/rules/branches/main --jq '[.[].ruleset_id]|unique'
 gh api repos/thrillmade/<repo>/rulesets/<id> \
   --jq '.bypass_actors[]? | "\(.actor_type) \(.actor_id) \(.bypass_mode)"'
-gh api /apps/skdd-steward --jq .id     # the id to look for
 ```
-
-Measured 2026-08-15 across all **20** org repos: `18502737 org-baseline` and
-`16898453 org-default-protection` both list the steward with
-`bypass_mode: always`, and both apply everywhere. Control: `20570854`,
-`18292238`, `16434011` and `17128312` all have a `bypass_actors` key, and the
-first three hold zero entries — so the empty result is a real zero, not a
-missing field.
-
-**Rulesets aggregate.** A push must satisfy every ruleset matching the ref, so
-bypassing the org pair is not sufficient where a repo adds its own. **Six**
-repos do — `.github`, `agent-skills`, `clud-bug`, `clud-bug-app`,
-`homebrew-logmind`, `setup-logmind` — and the steward is blocked in those.
-With `arlyn-working` below, that is **seven blocked and thirteen accepting**;
-the six here plus one is the only arithmetic in this section.
-
-**Rulesets are not the only mechanism, and checking only them is how this
-section was wrong twice.** `arlyn-working` carries no ruleset but is protected
-by classic branch protection with `enforce_admins: true`, which nothing bypasses
-without Administration permission — and the steward has none
-(`gh api /apps/skdd-steward --jq .permissions` → contents, issues, metadata,
-pull_requests). Any audit here MUST check both:
-
-```sh
-gh api repos/thrillmade/<repo>/rulesets              # mechanism 1
-gh api repos/thrillmade/<repo>/branches/main/protection   # mechanism 2
-```
-
-So seven are blocked and the remaining thirteen accept a direct push.
-
-**Blocked means a direct push is refused. For the steward it does not mean
-review either — but not because review is unrequired.**
-
-`16898453 org-default-protection` requires **1 approval and code-owner
-review**, in every repo:
-
-```sh
-gh api repos/thrillmade/<repo>/rules/branches/main \
-  --jq '.[]|select(.type=="pull_request")|"\(.ruleset_id) approvals=\(.parameters.required_approving_review_count) codeowners=\(.parameters.require_code_owner_review)"'
-```
-
-→ `18502737 approvals=0 codeowners=false` · `16898453 approvals=1
-codeowners=true`. Identical on `logmind`, `agent-skills` and `homebrew-tap`.
-An earlier revision of this paragraph claimed every rule required zero
-approvals; that came from reading `16434011`, one repo's own ruleset, and
-generalising — the same mistake as the count above, one ruleset standing in
-for all of them.
-
-So a human contributor does face review. **The steward does not**, because it
-bypasses `16898453` outright (`Integration:3951953`, `bypass_mode: always`) —
-and bypassing the ruleset bypasses its review requirement along with its push
-restriction. Holding `pull_requests: write`, it can open a pull request and
-merge it in any repo, blocked or not.
-
-The seven blocked repos therefore stop the App's *direct push* and nothing
-else. Combined with logmind#315 — no ruleset in the org requires status checks
-— an App-authored merge faces no automated gate and no human one.
-
-`logmind` is in the second group: it carries no repo-level ruleset, so
-`regen-on-main`'s push to its default branch is exempt. That is the fact the
-release path depends on, and it is measured rather than generalised — an
-earlier revision of this section claimed exemption "in any org repo", which is
-wrong for the seven above.
-
-Corroboration, and a caution: `homebrew-tap` is the only default branch in the
-org carrying direct steward commits. `logmind`, `agent-skills` and `clud-bug`
-have zero. So for every repo except the tap this exemption is inferred from
-configuration and has never actually been exercised.
-
-The GitHub Rulesets API requires a full ruleset body on `PUT` — it does
-not accept a partial patch. Use a read-merge-PUT pattern: fetch the
-current ruleset, splice the new actor into `bypass_actors`, and PUT the
-merged body back.
-
-```sh
-APP_ID=12345
-gh api /repos/thrillmade/homebrew-tap/rulesets/17128312 \
-  | jq --argjson app_id "$APP_ID" '
-      .bypass_actors += [{
-        actor_type: "Integration",
-        actor_id:   $app_id,
-        bypass_mode: "always"
-      }]
-      | {name, target, enforcement, bypass_actors, conditions, rules}
-    ' \
-  | gh api -X PUT /repos/thrillmade/homebrew-tap/rulesets/17128312 \
-      --input -
-```
-
-The `jq` step drops fields the API rejects on PUT (`id`, `source`,
-`source_type`, `node_id`, `_links`, `created_at`, `updated_at`, etc.) —
-only `name`, `target`, `enforcement`, `bypass_actors`, `conditions`, and
-`rules` are accepted in the request body.
 
 ## Click-by-click registration
 
@@ -350,7 +218,7 @@ their defaults.
 |---|---|
 | GitHub App name | `skdd-steward` |
 | Homepage URL | `https://github.com/thrillmade` |
-| Description | `Org-level steward for thrillmade release infrastructure — pushes cask bumps, runs the weekly skill census, and (planned) skill-catalog updates and self-update fan-out across thrillmade repos.` |
+| Description | `Org-level steward for thrillmade release infrastructure — updates the Homebrew cask, runs the weekly skill census, and (planned) skill-catalog updates and self-update fan-out across thrillmade repos.` |
 | Identifying and authorizing users → Callback URL | LEAVE BLANK |
 | Post installation → Setup URL | LEAVE BLANK |
 | Post installation → Redirect on update | unchecked |
@@ -471,26 +339,20 @@ Then, on the release-path GoReleaser step:
           HOMEBREW_TAP_PAT: ${{ steps.app_token.outputs.token }}
 ```
 
-The snapshot path keeps `HOMEBREW_TAP_PAT: ${{ secrets.GITHUB_TOKEN }}`
-unchanged — `--skip=homebrew` is active there, so no real cross-repo
-push happens.
+The snapshot step gets the same token. It runs with `--skip=homebrew`, so
+nothing reaches the tap, but a missing secret shows up there and not in a real
+release.
 
-The `.goreleaser.yaml` `homebrew_casks` block needs three matching edits
-(handled in G1.e.2):
-
-- Drop the `pull_request:` sub-block — the App bypasses the ruleset, so
-  direct push to `thrillmade/homebrew-tap/main` is permitted.
-- Keep `repository.owner: thrillmade` and
-  `repository.token: "{{ .Env.HOMEBREW_TAP_PAT }}"` (env-var name
-  unchanged).
-- Update `commit_author.name` to `skdd-steward[bot]` and
-  `commit_author.email` to
-  `<APP_ID>+skdd-steward[bot]@users.noreply.github.com` —
-  GitHub's canonical App-bot author format.
+The `homebrew_casks` block in `.goreleaser.yaml` pushes the cask to a branch
+named for the version and opens the pull request, with that token. Its commits
+carry the App's name and
+`290402642+skdd-steward[bot]@users.noreply.github.com`. The number is the bot
+user's ID (`gh api 'users/skdd-steward%5Bbot%5D' --jq .id`), not the App's:
+with the App's, GitHub doesn't link the commit to the App.
 
 ## Verification
 
-Before tagging `v1.0.0-rc3`, confirm the wiring with three checks.
+Before a release, confirm the wiring with 3 checks.
 
 Verify both org secrets exist (visibility should now be org-wide):
 
@@ -498,12 +360,11 @@ Verify both org secrets exist (visibility should now be org-wide):
 gh api /orgs/thrillmade/actions/secrets | jq
 ```
 
-Verify the ruleset bypass entry is in place (look for an `Integration`
-actor entry with `actor_id` matching the App ID):
+Verify the App can open the pull request (`contents` and `pull_requests` both
+say `write`):
 
 ```sh
-gh api /repos/thrillmade/homebrew-tap/rulesets/17128312 \
-  | jq '.bypass_actors'
+gh api /apps/skdd-steward --jq .permissions
 ```
 
 Smoke-test the token mint without tagging a real release by triggering a
@@ -536,18 +397,12 @@ to be updated.
 
 ## Audit log expectations
 
-Every direct push, PR comment, file write, or API call made under the
-steward's installation token appears in the org audit log under the
-App's bot identity. Verify in the GitHub UI at
-`https://github.com/organizations/thrillmade/settings/audit-log` and
-filter with `actor:skdd-steward[bot]`. Expect one entry per cask-bump
-direct push on `thrillmade/homebrew-tap` (`git.push` event, authored by
-`skdd-steward[bot]`) for each `v*` tag release, plus, since the census
-shipped, periodic `issues.create` / `issues.comment` entries from the
-weekly `skill-census.yml` run. The bypass entry on ruleset 17128312 is the
-policy expression of the cask-bump audit trail — the ruleset itself
-records `rules.bypass` events when the App exercises its bypass, providing
-a second independent log of the same activity.
+What the steward does appears in the org audit log under the App's bot
+identity. In the GitHub UI at
+`https://github.com/organizations/thrillmade/settings/audit-log`, filter with
+`actor:skdd-steward[bot]`. Expect a pull request on `thrillmade/homebrew-tap`
+for each `v*` tag release, and `issues.create` and `issues.comment` entries from
+the weekly `skill-census.yml` run. Git pushes don't show there.
 
 **Events from before the rename** (the App was previously named
 `thrillmade-orchestrator`) still appear in the audit log and in this
