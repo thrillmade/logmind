@@ -41,12 +41,15 @@ Requires Go 1.22+ (matches `go.mod`'s floor).
 We use logmind here. When you choose one way over another, write down why:
 
 ```bash
-logmind log "Short title" -r "why" -a "alternative" -i "implication"
+logmind log "Short title" -r "why" -a "alternative" -i "implication" --no-commit
 ```
 
-It adds to `docs/decisions-branches/<branch>.md`. Commit that file with the
-change. [docs/decision-format.md](docs/decision-format.md) says when to write
-one.
+Until 2.0 is installed on your machine, keep `--no-commit`: without it, logmind
+1.2.0 commits every changed and untracked file.
+
+The command adds to `docs/decisions-branches/<branch>.md`. Commit that file with
+the change. [docs/decision-format.md](docs/decision-format.md) says when to
+write one.
 
 ### Tests
 
@@ -58,8 +61,16 @@ one.
 
 ### Style
 
-`gofmt`/`goimports` are canonical. `go vet` and `go test ./...` are the
-floor; CI runs both via `make test`.
+`gofmt` is canonical. CI runs `gofmt -l .` and `go vet ./...` in its lint job,
+and `make build` and `make test` in the others. Run all 4 before you push.
+
+The `make` targets:
+
+- `make build` builds `./bin/logmind`.
+- `make test` runs `go test ./cmd/... ./internal/...`. It doesn't run `gofmt`
+  or `go vet`.
+- `make tidy` runs `go mod tidy`.
+- `make clean` deletes `bin/`.
 
 The `.pre-commit-config.yaml` wires up universal hooks (trailing
 whitespace, YAML lint, merge-conflict markers). Install with:

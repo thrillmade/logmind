@@ -181,11 +181,10 @@ func TestAReleaseReportsItsVersion(t *testing.T) {
 	}
 }
 
-// The docs promise only what it does: every command they show runs. README.md
-// and skill/SKILL.md join this list when they are rewritten.
+// The docs promise only what it does: every command they show runs.
 func TestEveryCommandInTheDocsRuns(t *testing.T) {
 	docs := []string{
-		"AGENTS.md", "CLAUDE.md", ".cursorrules", "CONTRIBUTING.md", "SECURITY.md",
+		"README.md", "skill/SKILL.md", "AGENTS.md", "CLAUDE.md", ".cursorrules", "CONTRIBUTING.md", "SECURITY.md",
 		".github/PULL_REQUEST_TEMPLATE.md", ".github/ISSUE_TEMPLATE/bug_report.md",
 		"docs/decision-format.md", "docs/design.md", "docs/install.md", "docs/orchestrator-app.md",
 	}

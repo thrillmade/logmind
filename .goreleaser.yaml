@@ -195,7 +195,7 @@ homebrew_casks:
       token: "{{ .Env.HOMEBREW_TAP_PAT }}"
     directory: Casks
     homepage: "https://logmind.dev"
-    description: "Decision logging for AI-assisted development — branch-aware by default."
+    description: "Keeps the reasons behind a project's changes"
     license: "MIT"
     # commit_author identity matches the bypass actor on the tap ruleset.
     # The numeric prefix `3951953+` is GitHub's canonical noreply-email

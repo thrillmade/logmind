@@ -12,9 +12,8 @@ Reference manifest and click-by-click registration guide for the
 if the App is ever rotated, deleted, or migrated to a different org, the
 steps below produce an identical replacement.
 
-Mirrors the schema of `/Users/ludlow/clud-bug-app/github-app-manifest.json`
-(thrillmade's first App). Permissions and event subscriptions differ — the
-steward has a narrower surface than `clud-bug[bot]`.
+Its permissions and event subscriptions differ from those of thrillmade's
+first App, `clud-bug[bot]`: the steward has a narrower surface.
 
 ## Purpose
 
@@ -48,11 +47,8 @@ originate from a thrillmade-owned workflow.
   and tracked in SPEC §0.3's Planned list, "Unified install and the
   steward — [skdd#6](https://github.com/thrillmade/skdd/issues/6)".
 
-Per the master plan at
-`/Users/ludlow/.claude/plans/ok-here-is-recent-distributed-chipmunk.md`,
-section "Architectural decisions in force — GitHub Apps are the primitive
-for release infrastructure", we register an App rather than mint a PAT or
-spin up a machine-user account: PATs require periodic rotation and tie the
+We register an App rather than mint a PAT or spin up a machine-user
+account: PATs require periodic rotation and tie the
 release pipeline to one human's GitHub account, and machine-user accounts
 add real-account-maintenance overhead with no narrower audit story than an
 App. Tokens are 1-hour installation tokens minted at workflow time by the

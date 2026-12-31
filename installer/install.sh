@@ -10,7 +10,7 @@
 #   curl -fsSL logmind.dev/install.sh | bash -s -- --version=v2.0.0
 #
 #   # Pin via env var (preserved for back-compat — see v1.1.0 notes):
-#   LOGMIND_VERSION=v2.0.0 curl -fsSL logmind.dev/install.sh | bash
+#   curl -fsSL logmind.dev/install.sh | LOGMIND_VERSION=v2.0.0 bash
 #
 # What it does:
 #   1. Detect OS (darwin | linux) + arch (x86_64 | arm64).
@@ -25,8 +25,6 @@
 #   5. SHA256-verify the archive against the published SHA256SUMS line.
 #   6. Extract, chmod +x, move to $PREFIX/bin/logmind.
 #   7. Run `logmind --version` as a self-check.
-#   8. When $GITHUB_ACTIONS=true, print a one-liner pointing CI users at
-#      the `thrillmade/setup-logmind` action.
 #
 # Default install prefix:
 #   - $HOME/.local — no sudo required. Users with `~/.local/bin` already
@@ -43,11 +41,7 @@
 # but the archive extraction logic targets POSIX tar.)
 #
 # v1.1.0 (2026-06-05) — `LOGMIND_VERSION` env var support + idempotency
-# check + GitHub Actions advisory. Per the 2026-06-05 distribution
-# lock, this installer is the LAPTOP path; GitHub Actions consumers
-# should use `uses: thrillmade/setup-logmind@v1.0.0` and let
-# Dependabot bump the action pin. The advisory at the end of a CI run
-# nudges them off curl-install when this script slips into a workflow.
+# check.
 #
 # This script is intentionally one file with no external deps beyond
 # coreutils + curl/wget + tar + (sha256sum | shasum). Maintainability
@@ -123,7 +117,7 @@ Examples:
   curl -fsSL logmind.dev/install.sh | bash
   curl -fsSL logmind.dev/install.sh | bash -s -- --prefix=/usr/local
   curl -fsSL logmind.dev/install.sh | bash -s -- --version=v2.0.0
-  LOGMIND_VERSION=v2.0.0 curl -fsSL logmind.dev/install.sh | bash
+  curl -fsSL logmind.dev/install.sh | LOGMIND_VERSION=v2.0.0 bash
 
 Report install bugs to https://github.com/${REPO}/issues
 EOF
@@ -153,7 +147,7 @@ detect_os() {
   case "$(uname -s)" in
     Darwin) echo "darwin";;
     Linux)  echo "linux";;
-    *)      fatal "unsupported OS: $(uname -s). See https://github.com/${REPO}#install for alternatives.";;
+    *)      fatal "unsupported OS: $(uname -s). See https://github.com/${REPO}#other-ways-to-install.";;
   esac
 }
 
@@ -252,13 +246,6 @@ if [ -x "${DEST_PREVIEW}" ]; then
   if [[ "${EXISTING_VER_OUTPUT}" == *"${VERSION_BARE}"* ]] \
      || [[ "${EXISTING_VER_OUTPUT}" == *"${TARGET_VERSION}"* ]]; then
     info "logmind ${TARGET_VERSION} already installed at ${DEST_PREVIEW}"
-    # GitHub Actions advisory — print even on the idempotent path so
-    # CI users discover setup-logmind without re-running the install.
-    if [ "${GITHUB_ACTIONS:-}" = "true" ]; then
-      echo ""
-      info "Tip: GitHub Actions users — use \`uses: thrillmade/setup-logmind@v1.0.0\` instead."
-      dim "     See https://github.com/thrillmade/setup-logmind for details."
-    fi
     exit 0
   fi
 fi
@@ -370,22 +357,6 @@ if ! echo ":${PATH}:" | grep -q ":${BIN_DIR}:"; then
   warn "${BIN_DIR} is not in your \$PATH"
   dim "  add this to your shell rc file (~/.zshrc, ~/.bashrc, ~/.config/fish/config.fish):"
   dim "    export PATH=\"${BIN_DIR}:\$PATH\""
-fi
-
-# ----------------------------------------------------------------------
-# GitHub Actions advisory
-# ----------------------------------------------------------------------
-# When this installer runs inside a GitHub Actions job (the runner
-# always sets GITHUB_ACTIONS=true), point CI users at the
-# `thrillmade/setup-logmind` action — it's the v1.1.0 lock-step
-# partner for the "install once, stays current forever" UX. The
-# action handles platform detection, version pinning, Dependabot
-# updates, and step caching that a one-shot curl-install can't.
-# Static one-liner; doesn't fail the install if anything's off.
-if [ "${GITHUB_ACTIONS:-}" = "true" ]; then
-  echo ""
-  info "Tip: GitHub Actions users — use \`uses: thrillmade/setup-logmind@v1.0.0\` instead."
-  dim "     See https://github.com/thrillmade/setup-logmind for details."
 fi
 
 echo ""
