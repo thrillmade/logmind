@@ -8,12 +8,3 @@ repos:
       - id: check-added-large-files
         args: ["--maxkb=500"]
       - id: check-merge-conflict
-
-  - repo: local
-    hooks:
-      - id: logmind-check-links
-        name: logmind check-links
-        entry: logmind check-links
-        language: system
-        pass_filenames: false
-        files: \.md$

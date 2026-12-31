@@ -16,24 +16,20 @@ git clone https://github.com/thrillmade/logmind
 cd logmind
 make build                 # → ./bin/logmind
 make test                  # full Go test suite
-./bin/logmind check-links  # docs link integrity (also runs in CI)
 ```
 
 Requires Go 1.22+ (matches `go.mod`'s floor).
 
 ## Repo layout
 
-- `cmd/logmind/` — binary entry point (thin shim into `internal/cli`)
-- `internal/cli/` — cobra command wiring; one file per top-level command
-- `internal/` — core modules (`hooks/`, `gitattr/`, `timeline/`, `tree/`,
-  `linkcheck/`, `skill/`, `config/`, `version/`, …)
-- `internal/*/testdata/*.golden` — snapshot fixtures; regenerate via
-  `make snapshot` after intentional output changes
+- `cmd/logmind/` — binary entry point, and the tests that run the built binary
+- `internal/cli/` — the 3 commands
+- `internal/` — reading and writing entries (`decisions/`), asking git
+  (`gitcli/`), replacing a file in one step (`atomicio/`), and `version/`
 - `installer/` — `install.sh` curl|sh installer + Homebrew cask template
 - `scripts/sign-macos.sh` — release-time codesign + notarize helper
 - `.goreleaser.yaml` — release pipeline (cross-compile, sign, brew bump)
-- `docs/` — project documentation (regenerated artifacts under
-  `docs/timeline.md`, `docs/file-structure.md`, …)
+- `docs/` — project documentation, and the reasons behind past changes
 - `skill/` — source for the `logmind` skill published in the
   thrillmade/agent-skills catalog (skills.sh); not shipped in the binary
 - `site/` — marketing site (Next.js, deploys via Vercel)
@@ -42,45 +38,23 @@ Requires Go 1.22+ (matches `go.mod`'s floor).
 
 ### Decision logging
 
-We dogfood logmind. Open a feature branch, then for any non-trivial
-choice run:
+We use logmind here. When you choose one way over another, write down why:
 
 ```bash
-logmind log "Short summary" -r "why" -a "alt 1" -i "implication"
+logmind log "Short title" -r "why" -a "alternative" -i "implication"
 ```
 
-Branch-aware, with one path rule and no exception to it: every entry writes
-to `docs/decisions-branches/<branch>.md` for the branch it was made on, the
-default branch included (`main.md`). `docs/decisions.md` is a legacy source —
-read where it exists, and never written **on the branch-aware path**.
-`resolveDecisionsPath` still falls back to it in exactly three cases, all of
-them cases where the router cannot resolve a branch name to route by:
-`decisions.branch_aware: false`; `git` reporting this is not a repository,
-which also fires when the `git` binary itself is unreachable — even inside a
-real repo, on a real branch; and a detached HEAD. In those three it is
-created and appended to.
-
-A repo with no commits yet is **not** one of the three. `git symbolic-ref
---short HEAD` succeeds before the first commit — a fresh `git init` answers
-`main` — so the first decision in an empty repo lands in
-`docs/decisions-branches/main.md` like any other.
+It adds to `docs/decisions-branches/<branch>.md`. Commit that file with the
+change. [docs/decision-format.md](docs/decision-format.md) says when to write
+one.
 
 ### Tests
 
 - Prefer table-driven tests over many one-shot functions.
-- For anything that touches branches, init with `git init -b main` so
-  the test is independent of `init.defaultBranch` config. That alone is
-  NOT enough when the test's subject is branch-vs-default behavior (the
-  branch-summary nudge, `onNonDefaultBranch`): `git init` leaves the
-  branch unborn — no commit, no ref — and gitcli.DefaultBranch's
-  unborn-HEAD rung then answers with whatever branch gets checked out
-  next, making the checked-out feature branch its own "default" and the
-  assertion vacuous. Commit once first (`bornDefaultBranch` in
-  `internal/cli/headline_test.go`) so the default branch actually exists
-  before a feature branch is cut from it.
-- Snapshot tests live alongside the package; goldens under
-  `<pkg>/testdata/*.golden`. Regenerate with `make snapshot` after a
-  deliberate output change, and commit the new goldens.
+- A test that needs git makes its own repository in a temporary folder, with
+  its own identity, and reads none of the machine's git settings (see
+  `TestMain` in `internal/cli/cli_test.go`).
+- A command shown in a doc has to run. `cmd/logmind/main_test.go` checks it.
 
 ### Style
 
@@ -88,8 +62,7 @@ A repo with no commits yet is **not** one of the three. `git symbolic-ref
 floor; CI runs both via `make test`.
 
 The `.pre-commit-config.yaml` wires up universal hooks (trailing
-whitespace, YAML lint, merge-conflict markers) plus the local
-`logmind check-links` hook. Install with:
+whitespace, YAML lint, merge-conflict markers). Install with:
 
 ```bash
 pip install pre-commit && pre-commit install
@@ -98,18 +71,10 @@ pip install pre-commit && pre-commit install
 (pre-commit itself is a Python tool; that's the only Python dep left in
 the dev loop.)
 
-### Markdown links
-
-`logmind check-links` runs in CI on every PR touching `*.md` files.
-Broken links and orphaned `docs/*.md` files fail the build. Keep
-relative links relative; allowlist intentional orphans via
-`linkcheck.allow_orphans` in `.logmind/config.yml`.
-
 ## Pull request checklist
 
 - [ ] Tests added or updated (`make test` is green locally)
-- [ ] `./bin/logmind check-links` is green
-- [ ] A decision logged (`logmind log "..."`) for any architectural change
+- [ ] A reason written with `logmind log` for any choice between 2 ways
 - [ ] No committed `bin/`, `*.test`, `*.out`, or other generated artefacts
 
 ## Release process
@@ -138,5 +103,4 @@ vulnerabilities please follow `SECURITY.md` (private disclosure first).
 `main` requires:
 - The `test` workflow to pass (Go matrix aggregator — see
   `.github/workflows/test.yml`)
-- The `logmind / check-links` workflow to pass
 - At least one approving review

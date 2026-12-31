@@ -62,7 +62,7 @@ builds:
     # — irrelevant for debugging in prod since users run a tagged release.
     ldflags:
       - -s -w
-      - -X 'github.com/thrillmade/logmind/internal/version.Version={{.Version}}'
+      - -X 'github.com/thrillmade/logmind/v2/internal/version.Version={{.Version}}'
     # Codesign each darwin binary IMMEDIATELY after build, before archive
     # construction. We don't notarize here — that happens once per archive
     # (notarytool wants a zip-of-the-binary, not the loose binary), via

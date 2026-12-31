@@ -46,7 +46,8 @@ Don't write one for typos, formatting, version bumps, or a fix with only 1 sensi
 
 - Entries are in `docs/decisions-branches/*.md`, `docs/decisions.md`, and `docs/decisions-archive.md`. Nothing new goes in the last 2.
 - An entry starts at a line that reads `## YYYY-MM-DD HH:MM - <title>` or `## YYYY-MM-DD - <title>`, and ends at the next such line or the end of the file. Don't add a third form.
+- In a file in `docs/decisions-branches/`, the text above the first such line, or the whole file if it has none, is read as 1 entry with no date, headed by its first line. It is left out if every line that isn't blank starts with `# `, `← back to [`, `<!-- logmind-`, or `- **YYYY-MM-DD** — `.
 - A file keeps its name when its branch is renamed, merged, squashed, or deleted.
 - After a merge conflict in one of these files, keep both sides.
 
-Don't count on the closing `---` or a reason (a few old entries have none), the time zone (times are local), the text above the first entry, or getting the branch back from the file name.
+Don't count on the closing `---` or a reason (a few old entries have none), the time zone (times are local), the text above the first entry of the 2 old files, or getting the branch back from the file name.

@@ -11,6 +11,5 @@
 ## Checklist
 
 - [ ] Tests added / updated; `make test` is green locally
-- [ ] `logmind check-links` is green (run it before pushing)
-- [ ] Architectural change? Logged via `logmind log "..."` on this branch
+- [ ] Chose one way over another? Wrote why with `logmind log`
 - [ ] No committed `bin/`, `*.test`, `*.out`, or other generated artefacts
