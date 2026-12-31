@@ -26,7 +26,7 @@ Requires Go 1.22+ (matches `go.mod`'s floor).
 - `internal/cli/` — the 3 commands
 - `internal/` — reading and writing entries (`decisions/`), asking git
   (`gitcli/`), replacing a file in one step (`atomicio/`), and `version/`
-- `installer/` — `install.sh` curl|sh installer + Homebrew cask template
+- `installer/` — `install.sh`, the installer that `curl` pipes to `bash`
 - `scripts/sign-macos.sh` — release-time codesign + notarize helper
 - `.goreleaser.yaml` — release pipeline (cross-compile, sign, brew bump)
 - `docs/` — project documentation, and the reasons behind past changes

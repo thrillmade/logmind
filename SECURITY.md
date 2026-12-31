@@ -41,7 +41,7 @@ days for high-severity issues.
 - The block `logmind init` puts in `AGENTS.md`.
 - The GitHub Actions workflows that build and release it.
 - The curl installer (`installer/install.sh`, served from
-  `logmind.dev/install.sh`) and its checksum verification.
+  `https://logmind.dev/install.sh`) and its checksum verification.
 
 ## What's out of scope
 

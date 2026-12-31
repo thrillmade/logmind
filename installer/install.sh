@@ -5,12 +5,12 @@
 # logmind-site Vercel project — separate repo).
 #
 # Usage:
-#   curl -fsSL logmind.dev/install.sh | bash
-#   curl -fsSL logmind.dev/install.sh | bash -s -- --prefix=$HOME/.local
-#   curl -fsSL logmind.dev/install.sh | bash -s -- --version=v2.0.0
+#   curl -fsSL https://logmind.dev/install.sh | bash
+#   curl -fsSL https://logmind.dev/install.sh | bash -s -- --prefix=$HOME/.local
+#   curl -fsSL https://logmind.dev/install.sh | bash -s -- --version=v2.0.0
 #
 #   # Pin via env var (preserved for back-compat — see v1.1.0 notes):
-#   curl -fsSL logmind.dev/install.sh | LOGMIND_VERSION=v2.0.0 bash
+#   curl -fsSL https://logmind.dev/install.sh | LOGMIND_VERSION=v2.0.0 bash
 #
 # What it does:
 #   1. Detect OS (darwin | linux) + arch (x86_64 | arm64).
@@ -33,8 +33,8 @@
 #     requires sudo trips a security-conscious user's flag — and
 #     ~/.local/bin is the XDG-compatible spot.
 #   - Override with --prefix=/usr/local for system-wide install. If
-#     /usr/local/bin isn't user-writable the script will print a
-#     `sudo mv` hint instead of silently failing.
+#     /usr/local/bin isn't user-writable the script exits 1 and prints
+#     a command that installs into a folder in $HOME.
 #
 # Windows: not supported by this installer. Use scoop / winget / direct
 # download from the GitHub Release page. (Bash on Git Bash WOULD work,
@@ -59,7 +59,7 @@
 # probe works across dash, ash, posh, and the POSIX sh in Solaris/BSDs.
 if [ -z "${BASH_VERSION:-}" ]; then
   printf 'logmind installer needs bash, not sh.\n' >&2
-  printf 'Re-run with: curl -fsSL logmind.dev/install.sh | bash\n' >&2
+  printf 'Re-run with: curl -fsSL https://logmind.dev/install.sh | bash\n' >&2
   exit 1
 fi
 
@@ -114,10 +114,10 @@ Env:
                      Set to "latest" or unset to track the newest release.
 
 Examples:
-  curl -fsSL logmind.dev/install.sh | bash
-  curl -fsSL logmind.dev/install.sh | bash -s -- --prefix=/usr/local
-  curl -fsSL logmind.dev/install.sh | bash -s -- --version=v2.0.0
-  curl -fsSL logmind.dev/install.sh | LOGMIND_VERSION=v2.0.0 bash
+  curl -fsSL https://logmind.dev/install.sh | bash
+  curl -fsSL https://logmind.dev/install.sh | bash -s -- --prefix=/usr/local
+  curl -fsSL https://logmind.dev/install.sh | bash -s -- --version=v2.0.0
+  curl -fsSL https://logmind.dev/install.sh | LOGMIND_VERSION=v2.0.0 bash
 
 Report install bugs to https://github.com/${REPO}/issues
 EOF
@@ -323,8 +323,8 @@ if mv "${EXTRACTED_BIN}" "${DEST}" 2>/dev/null; then
   info "installed: ${C_BOLD}${DEST}${C_RESET}"
 else
   warn "could not write to ${DEST} (permission denied)"
-  dim "  try: sudo install -m 0755 \"${EXTRACTED_BIN}\" \"${DEST}\""
-  dim "  or:  install.sh --prefix=\$HOME/.local"
+  dim "  install it in a folder you can write to, for example:"
+  dim "    curl -fsSL https://logmind.dev/install.sh | bash -s -- --version=${TARGET_VERSION} --prefix=\"\$HOME/.logmind\""
   exit 1
 fi
 

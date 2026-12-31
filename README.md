@@ -10,6 +10,8 @@ On a Mac, with [Homebrew](https://brew.sh):
 brew install thrillmade/tap/logmind
 ```
 
+If you already have 1.x, upgrade before you go on: `brew upgrade thrillmade/tap/logmind`, or a command under [Other ways to install](#other-ways-to-install). Check that `logmind --version` prints 2 or higher, because the 1.x `logmind init` adds hooks and workflows to your project and can commit files.
+
 Then, in your project's git repository:
 
 ```bash
@@ -48,7 +50,7 @@ The second line is the file the reason is in. The rest is the entry, just as it 
 On a Mac or Linux, without Homebrew:
 
 ```bash
-curl -fsSL logmind.dev/install.sh | bash
+curl -fsSL https://logmind.dev/install.sh | bash
 ```
 
 With Go 1.22 or newer:
@@ -82,7 +84,7 @@ An entry is plain Markdown, so a person or an agent without logmind can [write o
 
 ## Moving over from 1.x
 
-2.0 reads the entries you already have. 1.x may also have left hooks, workflows, and pages in your project. `logmind init` lists the ones it finds, and [Moving an old project over](docs/design.md#moving-an-old-project-over) has the steps to take them out safely.
+First [upgrade](#start) on every machine that works on the project. 2.0 reads the entries you already have. 1.x may also have left hooks, workflows, and pages in your project. The 2.0 `logmind init` lists the ones it finds, and [Moving an old project over](docs/design.md#moving-an-old-project-over) has the steps to take them out safely.
 
 ## More
 

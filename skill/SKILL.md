@@ -65,6 +65,7 @@ logmind log "Keep sessions in the database, not in memory" --no-commit \
 - **Always pass `--no-commit`.** Without it, versions before 2.0 commit every changed file. 2.0 never commits, and ignores it.
 - `-r` is the reason. `-a` is a way you turned down, and why. `-i` is something the next person has to know because of the choice. `-a` and `-i` are optional, and can repeat.
 - Inside double quotes, the shell runs anything in backticks and replaces `$NAME`. Leave backticks out, and write `\$` for a dollar sign.
+- On the main branch, check `logmind --version` first. Before 2.0, write the entry by hand in `docs/decisions-branches/main.md` instead: there `log` adds it to `docs/decisions.md`, and a later 1.x `logmind init` can erase it.
 - It prints the file it wrote to. Commit that file by name, together with the change.
 - If it fails and you can't fix what it says, write the entry by hand. Don't run `logmind init` to mend it: versions before 2.0 commit many files and can erase old entries.
 
