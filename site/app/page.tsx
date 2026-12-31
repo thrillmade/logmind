@@ -151,6 +151,12 @@ export default function Home() {
                 >
                   brew install thrillmade/tap/logmind
                 </Command>
+                <p className="-mt-2 pb-5 text-base leading-6 text-muted">
+                  If you already have 1.x, upgrade before you go on:{" "}
+                  <code>brew upgrade thrillmade/tap/logmind</code>. Check that{" "}
+                  <code className="whitespace-nowrap">logmind --version</code>{" "}
+                  prints 2 or higher.
+                </p>
                 <Command
                   id="init"
                   when="Then, in your project’s git repository"
@@ -178,8 +184,8 @@ export default function Home() {
               </>
             }
           >
-            Adds a reason to the file for the branch you’re on. <code>-a</code>{" "}
-            adds another way you considered, and <code>-i</code> adds something
+            Adds a reason to the file for the branch you’re on. <code className="whitespace-nowrap">-a</code>{" "}
+            adds another way you considered, and <code className="whitespace-nowrap">-i</code> adds something
             that follows from the choice. Both are optional.
           </Verb>
           <Verb
@@ -194,7 +200,7 @@ export default function Home() {
             }
           >
             Prints the project’s newest 10 reasons, newest first.{" "}
-            <code>--all</code> prints them all.
+            <code className="whitespace-nowrap">--all</code> prints them all.
           </Verb>
           <Verb
             name="logmind init"

@@ -5,7 +5,7 @@
 **Alternatives considered:** Keep the sections and correct each one: most describe parts that are gone, Show the current version on the page: nothing made anyone update it at a release, so it went stale
 
 **Implications:**
-- No version or date is on the page or the social image, so a release needs no change here
+- The page and the social image don't say which version is current or when it came out, so a release needs no change here
 - When the README's example changes, change it in site/app/page.tsx too
 
 ---

@@ -43,14 +43,21 @@ html {
 
 /* 2 lines on a phone or tablet, 1 line across the page from 1024px. */
 .headline {
-  font-size: round(clamp(4rem, 20.5vw, 11rem), 0.25rem);
+  --size: clamp(4rem, 20.5vw, 11rem);
+  font-size: var(--size);
   line-height: 0.92;
   letter-spacing: -0.04em;
   font-variation-settings: "opsz" 144, "SOFT" 50;
 }
 @media (min-width: 64rem) {
   .headline {
-    font-size: round(clamp(9rem, 14.6vw, 12.5rem), 0.25rem);
+    --size: clamp(9rem, 14.6vw, 12.5rem);
+  }
+}
+/* Chrome and Edge before 125 have no round(), and keep the size above. */
+@supports (font-size: round(1rem, 1rem)) {
+  .headline {
+    font-size: round(var(--size), 0.25rem);
   }
 }
 
@@ -71,7 +78,6 @@ pre,
 /* Mono looks bigger than Fraunces at the same size. */
 :is(p, li) > code:not(.wrap) {
   font-size: 0.88em;
-  white-space: nowrap;
 }
 
 /* Long lines wrap where they can, and break only where they must. */
