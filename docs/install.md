@@ -15,8 +15,10 @@ brew install thrillmade/tap/logmind
 This installs the latest signed + notarized release from
 [`thrillmade/homebrew-tap`](https://github.com/thrillmade/homebrew-tap),
 keyed to your CPU architecture (Apple Silicon, Intel). Brew handles
-`$PATH` setup for you. On Linux, use the [curl one-liner](#curl-one-liner)
-below.
+`$PATH` setup for you. It works on Linux too, where the build isn't signed.
+
+It needs Homebrew 6.0.13 or later. If yours is older and refuses the cask, run
+`brew update`.
 
 The fully-qualified name (`thrillmade/tap/logmind`) auto-trusts the cask
 under Homebrew 6.0.0's [tap trust](https://docs.brew.sh/Tap-Trust) rules,
@@ -120,16 +122,15 @@ binaries.
 |------------|--------------|---------------------|----------|
 | macOS      | Apple Silicon | brew, curl, manual | Yes      |
 | macOS      | Intel        | brew, curl, manual  | Yes      |
-| Linux      | x86_64       | curl, manual        | No*      |
-| Linux      | ARM64        | curl, manual        | No*      |
+| Linux      | x86_64       | brew, curl, manual  | No*      |
+| Linux      | ARM64        | brew, curl, manual  | No*      |
 | Windows    | x86_64       | manual              | No*      |
 
 *Code signing for Linux/Windows isn't established yet — the releases
 ship plain binaries with SHA256 checksums for integrity verification.
 The curl installer verifies the download against `SHA256SUMS` before
-installing, which covers the trust gap. Homebrew is a macOS-only
-distribution path here — the `thrillmade/tap/logmind` cask does not
-target Linux.
+installing, which covers the trust gap. Homebrew checks each download
+against the SHA256 in the `thrillmade/tap/logmind` cask.
 
 ## Verifying your install
 
