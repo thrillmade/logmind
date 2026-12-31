@@ -96,3 +96,12 @@ jobs:
           fi
           echo "Testing: $BIN"
           "$BIN" --version
+          # Without it, the -X path in .goreleaser.yaml no longer matches the
+          # code, and every release would print the version written there.
+          if ! "$BIN" --version | grep -q -- '-snapshot-'; then
+            echo "::error::the release version didn't reach the program"
+            exit 1
+          fi
+
+      - name: Show the Homebrew cask
+        run: cat dist/homebrew/Casks/logmind.rb
